@@ -34,9 +34,22 @@ function matchesGta6(name = "") {
   const authorization = await exchangeCodeForAccessToken(accessCode);
 
   const search = await makeUniversalSearch(authorization, PSN_USERNAME, "SocialAllAccounts");
-  const accountId =
-    search?.domainResponses?.[0]?.results?.[0]?.socialMetadata?.accountId;
-  if (!accountId) throw new Error(`PSN Account ${PSN_USERNAME} nicht gefunden.`);
+const results = search?.domainResponses?.[0]?.results || [];
+
+console.log(
+  "Suchtreffer:",
+  results.map((r) => ({
+    onlineId: r?.socialMetadata?.onlineId,
+    accountId: r?.socialMetadata?.accountId,
+  }))
+);
+
+const exactMatch = results.find(
+  (r) => r?.socialMetadata?.onlineId?.toLowerCase() === PSN_USERNAME.toLowerCase()
+);
+
+const accountId = exactMatch?.socialMetadata?.accountId;
+if (!accountId) throw new Error(`Exakter Account ${PSN_USERNAME} nicht gefunden.`);
 
   let matchedGame = null;
   let totalHours = null;
