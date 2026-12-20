@@ -57,9 +57,9 @@ jobs:
           CONTENT_B64=$(base64 -w 0 work/data.json)
 
           if [ -n "$SHA" ]; then
-            PAYLOAD=$(printf '{"message":"Update GTA 6 Spielzeit","content":"%s","sha":"%s","branch":"main"}' "$CONTENT_B64" "$SHA")
+            PAYLOAD=$(printf '{"message":"updated playtime","content":"%s","sha":"%s","branch":"main"}' "$CONTENT_B64" "$SHA")
           else
-            PAYLOAD=$(printf '{"message":"Update GTA 6 Spielzeit","content":"%s","branch":"main"}' "$CONTENT_B64")
+            PAYLOAD=$(printf '{"message":"Updated playtime","content":"%s","branch":"main"}' "$CONTENT_B64")
           fi
 
           curl -fsSL -X PUT \
