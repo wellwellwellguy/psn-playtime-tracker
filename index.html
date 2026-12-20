@@ -1,14 +1,11 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>GTA 6 Spielzeit-Tracker – wellwellwell_guy</title>
-  <!-- Tailwind CSS -->
+  <title>GTA 6 Playtime Tracker – wellwellwell_guy</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Chart.js -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- Inter Font -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -32,7 +29,6 @@
       position: relative;
     }
 
-    /* Animierte Ambient Orbs für Tiefe */
     .ambient-orb {
       position: fixed;
       border-radius: 9999px;
@@ -75,7 +71,6 @@
       100% { transform: translate(32px, -22px) scale(1.07); }
     }
 
-    /* Vice City Sonne */
     .sunset-sun {
       position: fixed;
       bottom: 11vh;
@@ -105,7 +100,6 @@
       z-index: 0;
     }
 
-    /* Retro Neon Horizont-Gitter */
     .retro-grid {
       position: fixed;
       bottom: 0;
@@ -124,7 +118,6 @@
       z-index: 0;
     }
 
-    /* Palmen-Silhouetten */
     .palm-left,
     .palm-right {
       position: fixed;
@@ -146,7 +139,6 @@
       transform: scaleX(-1);
     }
 
-    /* Ultra-transparentes Waterdrop Liquid Glass */
     .liquid-glass {
       position: relative;
       background: rgba(255, 255, 255, 0.04);
@@ -207,7 +199,50 @@
       -webkit-text-fill-color: transparent;
     }
 
-    /* Scrollbar */
+    .btn-check {
+      background: linear-gradient(135deg, rgba(255, 46, 147, 0.85), rgba(0, 240, 255, 0.85));
+      border: 1px solid rgba(255, 255, 255, 0.45);
+      box-shadow: 0 8px 24px -6px rgba(255, 46, 147, 0.55), inset 0 1px 1px rgba(255, 255, 255, 0.7);
+      transition: transform 0.2s ease, box-shadow 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn-check:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 12px 28px -6px rgba(0, 240, 255, 0.6), inset 0 1px 2px rgba(255, 255, 255, 0.9);
+    }
+
+    .btn-check:active {
+      transform: translateY(0);
+    }
+
+    .btn-check:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .toast-container {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      pointer-events: auto;
+      opacity: 0;
+      transform: translateY(16px) scale(0.96);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .toast-item.show {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
     ::-webkit-scrollbar { width: 8px; height: 8px; }
     ::-webkit-scrollbar-track { background: rgba(15, 4, 32, 0.35); }
     ::-webkit-scrollbar-thumb {
@@ -218,14 +253,12 @@
 </head>
 <body class="p-4 sm:p-6 md:p-8">
 
-  <!-- Vice City Hintergrund-Elemente -->
   <div class="ambient-orb orb-1"></div>
   <div class="ambient-orb orb-2"></div>
   <div class="ambient-orb orb-3"></div>
   <div class="sunset-sun"></div>
   <div class="retro-grid"></div>
 
-  <!-- Palmen-Silhouetten (inline SVG) -->
   <svg class="palm-left" viewBox="0 0 220 260" fill="#090114" aria-hidden="true">
     <path d="M98,260 C102,190 95,130 78,80 C70,58 58,42 46,32 L54,28 C68,38 82,56 92,78 C110,122 118,185 114,260 Z"/>
     <path d="M50,35 C30,15 10,20 0,32 C18,28 36,30 48,42 Z"/>
@@ -245,10 +278,8 @@
     <path d="M46,38 C28,48 16,66 12,88 C24,70 36,54 50,44 Z"/>
   </svg>
 
-  <!-- Hauptcontainer -->
   <main class="relative z-10 max-w-6xl mx-auto space-y-6">
 
-    <!-- 1. Header -->
     <header class="liquid-glass p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
       <div class="space-y-1">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/25 text-xs font-semibold tracking-wide text-cyan-300">
@@ -256,57 +287,76 @@
           VICE CITY EDITION • WATERDROP LIQUID GLASS
         </div>
         <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-vice-gradient">
-          GTA 6 Spielzeit-Tracker
+          GTA 6 Playtime Tracker
         </h1>
         <p class="text-sm text-pink-100/85">
-          PSN Account: <span class="font-semibold text-white">wellwellwell_guy</span> • Täglicher Auto-Check um 00:00 MET
+          PSN Account: wellwellwell_guy • Daily Check at 00:00 CET
         </p>
       </div>
 
-      <!-- Live Countdown Badge -->
-      <div class="px-5 py-3 rounded-2xl bg-white/5 border border-white/25 text-center sm:text-right shadow-[inset_0_1px_1px_rgba(255,255,255,0.45)] shrink-0">
-        <div class="text-[11px] uppercase tracking-wider text-pink-200/80 font-medium">Nächster Auto-Check (00:00 MET)</div>
-        <div id="countdownTimer" class="text-2xl font-bold font-mono text-cyan-300 tracking-wider">00:00:00</div>
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 shrink-0">
+        <div class="px-5 py-3 rounded-2xl bg-white/5 border border-white/25 text-center sm:text-right shadow-[inset_0_1px_1px_rgba(255,255,255,0.45)]">
+          <div class="text-[11px] uppercase tracking-wider text-pink-200/80 font-medium">Next Check (00:00 CET)</div>
+          <div id="countdownTimer" class="text-2xl font-bold font-mono text-cyan-300 tracking-wider">00:00:00</div>
+        </div>
+        <button id="checkNowBtn" type="button" class="btn-check px-5 py-3.5 rounded-2xl text-sm font-bold text-white flex items-center justify-center gap-2 whitespace-nowrap cursor-pointer">
+          <svg id="checkIcon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span id="checkBtnText">Check Now</span>
+        </button>
       </div>
     </header>
 
-    <!-- 2. Stat Cards (4 Karten) -->
-    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+    <div id="statusBanner" class="liquid-glass px-5 py-3.5 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 text-xs sm:text-sm">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <span id="statusDot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 shrink-0"></span>
+        <span id="statusMessage" class="font-medium text-white truncate">Fetching ./data.json...</span>
+      </div>
+      <span id="statusDetail" class="font-mono text-xs text-pink-200/80 shrink-0">cache: no-store</span>
+    </div>
+
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
       <div class="liquid-glass p-5">
         <div class="text-xs uppercase tracking-wider text-pink-200/80 font-semibold">Account</div>
-        <div class="text-xl font-bold text-white mt-1.5 truncate">wellwellwell_guy</div>
+        <div class="text-lg font-bold text-white mt-1.5 truncate">wellwellwell_guy</div>
         <div class="text-xs text-cyan-300/90 mt-1">PlayStation Network</div>
       </div>
 
       <div class="liquid-glass p-5">
-        <div class="text-xs uppercase tracking-wider text-pink-200/80 font-semibold">Spiel</div>
+        <div class="text-xs uppercase tracking-wider text-pink-200/80 font-semibold">Game</div>
         <div class="text-lg font-bold text-white mt-1.5 leading-snug">Grand Theft Auto VI</div>
-        <div class="text-xs text-pink-200/80 mt-1">Getrackter Titel</div>
+        <div class="text-xs text-pink-200/80 mt-1">Tracked Title</div>
       </div>
 
       <div class="liquid-glass p-5">
-        <div class="text-xs uppercase tracking-wider text-pink-200/80 font-semibold">Gesamtspielzeit</div>
-        <div id="statTotal" class="text-2xl font-extrabold text-vice-gradient mt-1">0,0 Std.</div>
-        <div id="statDaysCount" class="text-xs text-pink-100/75 mt-1">0 erfasste Tage</div>
+        <div class="text-xs uppercase tracking-wider text-pink-200/80 font-semibold">Total Hours</div>
+        <div id="statTotal" class="text-2xl font-extrabold text-vice-gradient mt-1">0.0 hrs</div>
+        <div id="statDaysCount" class="text-xs text-pink-100/75 mt-1">0 days tracked</div>
       </div>
 
       <div class="liquid-glass p-5">
-        <div class="text-xs uppercase tracking-wider text-pink-200/80 font-semibold">Ø Spielzeit / Tag</div>
-        <div id="statAvg" class="text-2xl font-extrabold text-cyan-300 mt-1">0,0 Std.</div>
-        <div class="text-xs text-pink-100/75 mt-1">Durchschnitt / Tag</div>
+        <div class="text-xs uppercase tracking-wider text-pink-200/80 font-semibold">Daily Average</div>
+        <div id="statAvg" class="text-2xl font-extrabold text-cyan-300 mt-1">0.0 hrs</div>
+        <div class="text-xs text-pink-100/75 mt-1">Avg / day</div>
+      </div>
+
+      <div class="liquid-glass p-5 sm:col-span-2 lg:col-span-1">
+        <div class="text-xs uppercase tracking-wider text-pink-200/80 font-semibold">Current Streak</div>
+        <div id="statStreak" class="text-2xl font-extrabold text-amber-300 mt-1">0 days</div>
+        <div class="text-xs text-pink-100/75 mt-1">Consecutive days</div>
       </div>
     </section>
 
-    <!-- 3. Interactive Bar Chart -->
     <section class="liquid-glass p-5 sm:p-6">
       <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
         <div>
-          <h2 class="text-lg font-bold text-white">Tägliche Spielzeit (Balkendiagramm)</h2>
-          <p class="text-xs text-pink-100/75">GTA 6 Spielstunden pro Tag • Vice City Neon-Ansicht</p>
+          <h2 class="text-lg font-bold text-white">Daily Playtime (Bar Chart)</h2>
+          <p class="text-xs text-pink-100/75">GTA 6 hours played per day • Vice City Neon View</p>
         </div>
         <div id="dataSourceBadge" class="inline-flex items-center gap-2 text-xs text-pink-100/85 bg-white/5 px-3 py-1.5 rounded-full border border-white/20">
           <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span>
-          Lade Daten...
+          Loading data...
         </div>
       </div>
       <div class="relative h-72 sm:h-80 w-full">
@@ -314,68 +364,113 @@
       </div>
     </section>
 
-    <!-- 4. Read-Only History Table -->
     <section class="liquid-glass p-5 sm:p-6">
       <div class="mb-4">
-        <h2 class="text-lg font-bold text-white">Gespeicherte Historie (00:00 MET)</h2>
-        <p class="text-xs text-pink-100/75">Schreibgeschützte Übersicht aller erfassten Tageswerte für wellwellwell_guy</p>
+        <h2 class="text-lg font-bold text-white">Playtime History (00:00 CET)</h2>
+        <p class="text-xs text-pink-100/75">Read-only log of recorded daily playtime for wellwellwell_guy</p>
       </div>
 
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
           <thead>
             <tr class="border-b border-white/15 text-[11px] uppercase tracking-wider text-pink-200/80">
-              <th class="py-3 px-3">Datum (00:00 MET)</th>
-              <th class="py-3 px-3">Spiel</th>
-              <th class="py-3 px-3">Spielzeit (Std.)</th>
-              <th class="py-3 px-3 text-right">Quelle</th>
+              <th class="py-3 px-3">Date (00:00 CET)</th>
+              <th class="py-3 px-3">Game</th>
+              <th class="py-3 px-3">Playtime (hrs)</th>
+              <th class="py-3 px-3 text-right">Source</th>
             </tr>
           </thead>
           <tbody id="historyTableBody" class="divide-y divide-white/10 text-sm"></tbody>
         </table>
       </div>
       <div id="emptyState" class="hidden text-center py-10 text-pink-100/65 text-sm">
-        Noch keine Spielzeit-Daten vorhanden.
+        No playtime entries recorded yet.
       </div>
     </section>
 
   </main>
 
-  <script>
-    // =========================================================================
-    // HIER KANNST DU DEINE EIGENEN DATEN UND SPIELZEITEN MANUELL EINTRAGEN:
-    // Format: { date: 'JJJJ-MM-TT', hours: STUNDEN, source: 'Manuell' }
-    // Beispiel: { date: '2026-12-21', hours: 3.5, source: 'Manuell' }
-    // =========================================================================
-    const MANUAL_HISTORY = [
-      { date: '2026-12-14', hours: 2.5, source: 'Manuell' },
-      { date: '2026-12-15', hours: 3.8, source: 'Manuell' },
-      { date: '2026-12-16', hours: 1.6, source: 'Manuell' },
-      { date: '2026-12-17', hours: 4.2, source: 'Manuell' },
-      { date: '2026-12-18', hours: 5.4, source: 'Manuell' },
-      { date: '2026-12-19', hours: 3.9, source: 'Manuell' }
-    ];
+  <div id="toastContainer" class="toast-container"></div>
 
+  <script>
     let chartInstance = null;
 
-    function formatDateDE(isoStr) {
-      const parts = isoStr.split('-');
+    const MANUAL_HISTORY = [
+      { date: '2026-12-14', hours: 2.5, source: 'Manual' },
+      { date: '2026-12-15', hours: 3.8, source: 'Manual' },
+      { date: '2026-12-16', hours: 1.6, source: 'Manual' },
+      { date: '2026-12-17', hours: 4.2, source: 'Manual' },
+      { date: '2026-12-18', hours: 5.4, source: 'Manual' },
+      { date: '2026-12-19', hours: 3.9, source: 'Manual' },
+      { date: '2026-12-20', hours: 3.1, source: 'Manual' }
+    ];
+
+    function formatDateDisplay(isoStr) {
+      const parts = String(isoStr).split('-');
       if (parts.length !== 3) return isoStr;
-      return `${parts[2]}.${parts[1]}.${parts[0]}`;
+      return `${parts[0]}-${parts[1]}-${parts[2]}`;
+    }
+
+    function formatShortDate(isoStr) {
+      const parts = String(isoStr).split('-');
+      if (parts.length !== 3) return isoStr;
+      const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+      const monthName = months[parseInt(parts[1], 10) - 1] || parts[1];
+      return `${monthName} ${parseInt(parts[2], 10)}`;
     }
 
     function getSourceBadge(source) {
       if (source === 'API') {
         return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">API</span>';
       }
-      return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">Manuell</span>';
+      return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">Manual</span>';
+    }
+
+    function showToast(message, type) {
+      const container = document.getElementById('toastContainer');
+      const toast = document.createElement('div');
+      const dotColor = type === 'api'
+        ? 'bg-cyan-400 shadow-[0_0_8px_#00f0ff]'
+        : 'bg-amber-400 shadow-[0_0_8px_#fbbf24]';
+
+      toast.className = 'toast-item liquid-glass px-4 py-3 flex items-center gap-3 text-sm font-medium text-white max-w-xs';
+      toast.innerHTML = `<span class="w-2.5 h-2.5 rounded-full ${dotColor} shrink-0"></span><span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => {
+        toast.classList.add('show');
+      });
+
+      setTimeout(() => {
+        toast.classList.remove('show');
+        setTimeout(() => toast.remove(), 320);
+      }, 3200);
+    }
+
+    function updateStatusBanner(state, message, detail) {
+      const dot = document.getElementById('statusDot');
+      const msgEl = document.getElementById('statusMessage');
+      const detailEl = document.getElementById('statusDetail');
+
+      if (state === 'live') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#00f0ff] shrink-0';
+      } else if (state === 'error') {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-rose-400 shadow-[0_0_8px_#fb7185] shrink-0';
+      } else {
+        dot.className = 'w-2.5 h-2.5 rounded-full bg-amber-400 shadow-[0_0_8px_#fbbf24] shrink-0';
+      }
+
+      msgEl.textContent = message;
+      detailEl.textContent = detail;
     }
 
     function updateCountdown() {
       const now = new Date();
-      const midnight = new Date(now);
-      midnight.setHours(24, 0, 0, 0);
-      const diffMs = Math.max(0, midnight - now);
+      const cetString = now.toLocaleString('en-US', { timeZone: 'Europe/Vienna' });
+      const cetNow = new Date(cetString);
+      const nextMidnight = new Date(cetNow);
+      nextMidnight.setHours(24, 0, 0, 0);
+      const diffMs = Math.max(0, nextMidnight - cetNow);
 
       const hrs = Math.floor(diffMs / (1000 * 60 * 60));
       const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
@@ -385,72 +480,73 @@
         `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
     }
 
-    /**
-     * Lädt automatisch ./data.json (von GitHub Actions aktualisiert)
-     * und kombiniert die Daten sauber mit MANUAL_HISTORY.
-     * Einträge aus data.json überschreiben dabei gleichdatierte manuelle Einträge.
-     */
-    async function loadPlaytimeData() {
-      const mergedMap = new Map();
+    function calculateStreak(sortedData) {
+      const activeDates = sortedData
+        .filter((d) => Number(d.hours) > 0)
+        .map((d) => d.date)
+        .sort();
 
-      // 1. Zuerst manuelle Einträge aus dem Code laden
-      MANUAL_HISTORY.forEach(item => {
-        if (item && item.date && typeof item.hours === 'number') {
-          mergedMap.set(item.date, {
-            date: item.date,
-            hours: item.hours,
-            source: item.source || 'Manuell'
-          });
+      if (activeDates.length === 0) return 0;
+
+      let streak = 1;
+      for (let i = activeDates.length - 1; i > 0; i--) {
+        const current = new Date(activeDates[i] + 'T00:00:00Z');
+        const prev = new Date(activeDates[i - 1] + 'T00:00:00Z');
+        const diffDays = Math.round((current - prev) / (1000 * 60 * 60 * 24));
+        if (diffDays === 1) {
+          streak += 1;
+        } else {
+          break;
         }
-      });
-
-      let apiLoaded = false;
-
-      // 2. Live-Daten aus ./data.json abrufen (ohne Browser-Cache)
-      try {
-        const response = await fetch('./data.json', { cache: 'no-store' });
-        if (response.ok) {
-          const jsonData = await response.json();
-          const apiEntries = Array.isArray(jsonData)
-            ? jsonData
-            : (Array.isArray(jsonData.history) ? jsonData.history : []);
-
-          if (apiEntries.length > 0) {
-            apiEntries.forEach(item => {
-              if (item && item.date && item.hours !== undefined) {
-                mergedMap.set(item.date, {
-                  date: item.date,
-                  hours: parseFloat(item.hours) || 0,
-                  source: 'API'
-                });
-              }
-            });
-            apiLoaded = true;
-          }
-        }
-      } catch (err) {
-        // Fallback auf MANUAL_HISTORY, falls data.json noch nicht existiert
       }
-
-      const finalData = Array.from(mergedMap.values()).sort((a, b) => a.date.localeCompare(b.date));
-      const badge = document.getElementById('dataSourceBadge');
-
-      if (apiLoaded) {
-        badge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#00f0ff] inline-block"></span> Live (data.json + Manuell)';
-      } else {
-        badge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Manuelle Daten (Fallback)';
-      }
-
-      renderDashboard(finalData);
+      return streak;
     }
 
-    function renderDashboard(data) {
+    function validateEntriesArray(candidate) {
+      if (!Array.isArray(candidate) || candidate.length === 0) {
+        return { valid: false, reason: 'JSON is not a non-empty array' };
+      }
+
+      const normalized = [];
+      for (let i = 0; i < candidate.length; i++) {
+        const item = candidate[i];
+        if (!item || typeof item !== 'object') {
+          return { valid: false, reason: `Entry ${i} is not an object` };
+        }
+        const dateStr = typeof item.date === 'string' ? item.date.trim() : '';
+        if (!/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) {
+          return { valid: false, reason: `Entry ${i} has invalid date format` };
+        }
+        const hoursNum = Number(item.hours);
+        if (!Number.isFinite(hoursNum) || hoursNum < 0) {
+          return { valid: false, reason: `Entry ${i} has invalid hours value` };
+        }
+        normalized.push({
+          date: dateStr,
+          hours: hoursNum,
+          source: 'API'
+        });
+      }
+
+      return { valid: true, entries: normalized };
+    }
+
+    function renderDashboard(data, apiLoaded) {
       const total = data.reduce((sum, item) => sum + item.hours, 0);
       const avg = data.length ? total / data.length : 0;
+      const streak = calculateStreak(data);
 
-      document.getElementById('statTotal').textContent = `${total.toFixed(1).replace('.', ',')} Std.`;
-      document.getElementById('statDaysCount').textContent = `${data.length} ${data.length === 1 ? 'erfasster Tag' : 'erfasste Tage'}`;
-      document.getElementById('statAvg').textContent = `${avg.toFixed(1).replace('.', ',')} Std.`;
+      document.getElementById('statTotal').textContent = `${total.toFixed(1)} hrs`;
+      document.getElementById('statDaysCount').textContent = `${data.length} ${data.length === 1 ? 'day tracked' : 'days tracked'}`;
+      document.getElementById('statAvg').textContent = `${avg.toFixed(1)} hrs`;
+      document.getElementById('statStreak').textContent = `${streak} ${streak === 1 ? 'day' : 'days'}`;
+
+      const badge = document.getElementById('dataSourceBadge');
+      if (apiLoaded) {
+        badge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#00f0ff] inline-block"></span> Live (data.json)';
+      } else {
+        badge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Fallback History (Manual)';
+      }
 
       const tbody = document.getElementById('historyTableBody');
       const emptyState = document.getElementById('emptyState');
@@ -460,15 +556,15 @@
         emptyState.classList.remove('hidden');
       } else {
         emptyState.classList.add('hidden');
-        [...data].reverse().forEach(item => {
+        [...data].reverse().forEach((item) => {
           const tr = document.createElement('tr');
           tr.className = 'hover:bg-white/5 transition-colors';
           tr.innerHTML = `
-            <td class="py-3.5 px-3 font-medium text-white whitespace-nowrap">${formatDateDE(item.date)}</td>
+            <td class="py-3.5 px-3 font-medium text-white whitespace-nowrap">${formatDateDisplay(item.date)}</td>
             <td class="py-3.5 px-3 text-pink-100/90 whitespace-nowrap">GTA 6</td>
             <td class="py-3.5 px-3 whitespace-nowrap">
               <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-pink-500/25 to-cyan-500/25 border border-white/25 text-cyan-200">
-                ${item.hours.toFixed(1).replace('.', ',')} Std.
+                ${item.hours.toFixed(1)} hrs
               </span>
             </td>
             <td class="py-3.5 px-3 text-right whitespace-nowrap">${getSourceBadge(item.source)}</td>
@@ -498,13 +594,10 @@
       chartInstance = new Chart(ctx, {
         type: 'bar',
         data: {
-          labels: data.map(d => {
-            const parts = d.date.split('-');
-            return parts.length === 3 ? `${parts[2]}.${parts[1]}.` : d.date;
-          }),
+          labels: data.map((d) => formatShortDate(d.date)),
           datasets: [{
-            label: 'GTA 6 Spielzeit (Std.)',
-            data: data.map(d => d.hours),
+            label: 'GTA 6 Playtime (hrs)',
+            data: data.map((d) => d.hours),
             backgroundColor: barGradient,
             hoverBackgroundColor: hoverGradient,
             borderColor: 'rgba(255, 255, 255, 0.52)',
@@ -532,9 +625,9 @@
               callbacks: {
                 title: (items) => {
                   const idx = items[0].dataIndex;
-                  return data[idx] ? `Datum: ${formatDateDE(data[idx].date)}` : '';
+                  return data[idx] ? `Date: ${formatDateDisplay(data[idx].date)}` : '';
                 },
-                label: (item) => `Spielzeit: ${item.raw.toFixed(1).replace('.', ',')} Std.`
+                label: (item) => `Playtime: ${Number(item.raw).toFixed(1)} hrs`
               }
             }
           },
@@ -560,10 +653,91 @@
       });
     }
 
+    async function loadPlaytimeData(isManualCheck) {
+      const btn = document.getElementById('checkNowBtn');
+      const icon = document.getElementById('checkIcon');
+      const btnText = document.getElementById('checkBtnText');
+
+      if (isManualCheck && btn) {
+        btn.disabled = true;
+        icon.classList.add('animate-spin');
+        btnText.textContent = 'Checking...';
+      }
+
+      const cacheBuster = Date.now();
+      const url = `./data.json?t=${cacheBuster}`;
+      let apiLoaded = false;
+      let entries = MANUAL_HISTORY.map((item) => ({
+        date: item.date,
+        hours: Number(item.hours) || 0,
+        source: item.source || 'Manual'
+      }));
+
+      try {
+        const response = await fetch(url, { cache: 'no-store' });
+        if (!response.ok) {
+          throw new Error(`HTTP ${response.status} ${response.statusText || ''}`.trim());
+        }
+
+        let jsonData;
+        try {
+          jsonData = await response.json();
+        } catch (parseErr) {
+          throw new Error(`JSON Parse Error: ${parseErr.message}`);
+        }
+
+        const candidate = Array.isArray(jsonData)
+          ? jsonData
+          : (jsonData && typeof jsonData === 'object' && Array.isArray(jsonData.entries) ? jsonData.entries : null);
+
+        const validation = validateEntriesArray(candidate);
+        if (!validation.valid) {
+          throw new Error(`Validation Error: ${validation.reason}`);
+        }
+
+        entries = validation.entries;
+        apiLoaded = true;
+        updateStatusBanner(
+          'live',
+          `Live data loaded from ./data.json (${entries.length} entries)`,
+          `HTTP ${response.status} • ?t=${cacheBuster}`
+        );
+      } catch (err) {
+        apiLoaded = false;
+        const reason = err && err.message ? err.message : 'Network error';
+        updateStatusBanner(
+          'error',
+          `Fallback to MANUAL_HISTORY — ${reason}`,
+          `GET ./data.json?t=${cacheBuster}`
+        );
+      }
+
+      const sortedData = [...entries].sort((a, b) => a.date.localeCompare(b.date));
+      renderDashboard(sortedData, apiLoaded);
+
+      if (isManualCheck) {
+        setTimeout(() => {
+          btn.disabled = false;
+          icon.classList.remove('animate-spin');
+          btnText.textContent = 'Check Now';
+        }, 350);
+
+        if (apiLoaded) {
+          showToast('Data refreshed from ./data.json', 'api');
+        } else {
+          showToast('Loaded MANUAL_HISTORY fallback', 'fallback');
+        }
+      }
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       updateCountdown();
       setInterval(updateCountdown, 1000);
-      loadPlaytimeData();
+      loadPlaytimeData(false);
+
+      document.getElementById('checkNowBtn').addEventListener('click', () => {
+        loadPlaytimeData(true);
+      });
     });
   </script>
 </body>
