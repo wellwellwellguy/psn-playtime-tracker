@@ -187,8 +187,8 @@
   },
   {
     "date": "2026-12-20",
-    "hours": 0.17,
-    "totalHours": 230.17249999999999,
+    "hours": 0,
+    "totalHours": 230,
     "source": "API"
   }
 ]
