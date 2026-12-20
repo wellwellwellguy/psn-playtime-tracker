@@ -1,13 +1,10 @@
 const fs = require("fs");
 const {
-  exchangeNpssoForCode,
-  exchangeCodeForAccessToken,
+  exchangeNpssoForAccessCode,
+  exchangeAccessCodeForAuthTokens,
   getUserPlayedGames,
   getUserTitles,
-  makeUniversalSearch,
 } = require("psn-api");
-
-const PSN_USERNAME = "wellwellwell_guy";
 
 function isoDurationToHours(duration = "") {
   const h = Number((duration.match(/(\d+)H/) || [0, 0])[1]);
@@ -30,26 +27,11 @@ function matchesGta6(name = "") {
   const npsso = process.env.PSN_NPSSO;
   if (!npsso) throw new Error("PSN_NPSSO Secret fehlt!");
 
-  const accessCode = await exchangeNpssoForCode(npsso);
-  const authorization = await exchangeCodeForAccessToken(accessCode);
+  const accessCode = await exchangeNpssoForAccessCode(npsso);
+  const tokens = await exchangeAccessCodeForAuthTokens(accessCode);
+  const authorization = { accessToken: tokens.accessToken };
 
-  const search = await makeUniversalSearch(authorization, PSN_USERNAME, "SocialAllAccounts");
-const results = search?.domainResponses?.[0]?.results || [];
-
-console.log(
-  "Suchtreffer:",
-  results.map((r) => ({
-    onlineId: r?.socialMetadata?.onlineId,
-    accountId: r?.socialMetadata?.accountId,
-  }))
-);
-
-const exactMatch = results.find(
-  (r) => r?.socialMetadata?.onlineId?.toLowerCase() === PSN_USERNAME.toLowerCase()
-);
-
-const accountId = "me";
-if (!accountId) throw new Error(`Exakter Account ${PSN_USERNAME} nicht gefunden.`);
+  const accountId = "me";
 
   let matchedGame = null;
   let totalHours = null;
@@ -100,7 +82,9 @@ if (!accountId) throw new Error(`Exakter Account ${PSN_USERNAME} nicht gefunden.
     if (Array.isArray(parsed)) data = parsed;
   }
 
-  const prevEntries = data.filter((d) => d.date !== today && typeof d.totalHours === "number" && d.totalHours > 0);
+  const prevEntries = data.filter(
+    (d) => d.date !== today && typeof d.totalHours === "number" && d.totalHours > 0
+  );
   const lastTotal = prevEntries.length > 0 ? prevEntries[prevEntries.length - 1].totalHours : totalHours;
   const dailyHours = prevEntries.length > 0 ? Math.max(0, Number((totalHours - lastTotal).toFixed(2))) : 0;
 
