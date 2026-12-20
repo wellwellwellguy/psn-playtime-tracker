@@ -25,7 +25,7 @@ function matchesGta6(name = "") {
 
 (async () => {
   const npsso = process.env.PSN_NPSSO;
-  if (!npsso) throw new Error("PSN_NPSSO Secret fehlt!");
+  if (!npsso) throw new Error("PSN_NPSSO Secret missing!");
 
   const accessCode = await exchangeNpssoForCode(npsso);
   const tokens = await exchangeAccessCodeForAuthTokens(accessCode);
@@ -37,7 +37,7 @@ function matchesGta6(name = "") {
     const played = await getUserPlayedGames(authorization, "me", { limit: 200 });
     const match = (played?.titles || []).find((t) => matchesGta6(t.name));
     if (match?.playDuration) {
-      totalHours = Number(isoDurationToHours(match.playDuration));
+      totalHours = Number(isoDurationToHours(match.playDuration).toFixed(0));
     }
   } catch {}
 
@@ -45,7 +45,7 @@ function matchesGta6(name = "") {
     const { trophyTitles = [] } = await getUserTitles(authorization, "me");
     const match = trophyTitles.find((t) => matchesGta6(t.trophyTitleName));
     if (match?.playDuration) {
-      totalHours = Number(isoDurationToHours(match.playDuration).toFixed(2));
+      totalHours = Number(isoDurationToHours(match.playDuration).toFixed(0));
     }
   }
 
