@@ -37,7 +37,7 @@ function matchesGta6(name = "") {
     const played = await getUserPlayedGames(authorization, "me", { limit: 200 });
     const match = (played?.titles || []).find((t) => matchesGta6(t.name));
     if (match?.playDuration) {
-      totalHours = Number(isoDurationToHours(match.playDuration).toFixed(2));
+      totalHours = Number(isoDurationToHours(match.playDuration));
     }
   } catch {}
 
