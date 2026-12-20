@@ -37,7 +37,7 @@
       color: var(--text);
       background:
         linear-gradient(180deg, rgba(10, 12, 20, 0.42) 0%, rgba(10, 12, 20, 0.62) 100%),
-        url("./gtavi.png") center / cover fixed no-repeat;
+        url("./gtavi.jpg") center / cover fixed no-repeat;
       padding: 42px 18px 64px;
     }
 
@@ -300,38 +300,38 @@
 
     <section class="kpis">
       <div class="liquid kpi">
-        <div class="kpi-label">Gesamtspielzeit</div>
+        <div class="kpi-label">Total playtime</div>
         <div id="kpiTotal" class="kpi-value">—</div>
         <div id="kpiTotalSub" class="kpi-sub">—</div>
       </div>
       <div class="liquid kpi">
-        <div class="kpi-label">Summe im Zeitraum</div>
+        <div class="kpi-label">Playtime in time-section</div>
         <div id="kpiSum" class="kpi-value">—</div>
         <div id="kpiSumSub" class="kpi-sub">All-Time</div>
       </div>
       <div class="liquid kpi">
-        <div class="kpi-label">Schnitt / Tag</div>
+        <div class="kpi-label">Avg. / Day</div>
         <div id="kpiAvg" class="kpi-value">—</div>
-        <div id="kpiAvgSub" class="kpi-sub">0 Tage</div>
+        <div id="kpiAvgSub" class="kpi-sub">0 Days</div>
       </div>
     </section>
 
     <section class="liquid card chart-card">
       <div class="toolbar">
         <div id="rangeGroup" class="liquid ranges" role="group" aria-label="Zeitraum">
-          <button type="button" class="range-btn" data-range="3d">3T</button>
-          <button type="button" class="range-btn" data-range="5d">5T</button>
-          <button type="button" class="range-btn" data-range="week">Woche</button>
-          <button type="button" class="range-btn" data-range="7d">7T</button>
-          <button type="button" class="range-btn" data-range="14d">14T</button>
-          <button type="button" class="range-btn" data-range="30d">30T</button>
-          <button type="button" class="range-btn active" data-range="all">Alle</button>
+          <button type="button" class="range-btn" data-range="3d">3D</button>
+          <button type="button" class="range-btn" data-range="5d">5D</button>
+          <button type="button" class="range-btn" data-range="week">Week</button>
+          <button type="button" class="range-btn" data-range="7d">7D</button>
+          <button type="button" class="range-btn" data-range="14d">14D</button>
+          <button type="button" class="range-btn" data-range="30d">30D</button>
+          <button type="button" class="range-btn active" data-range="all">All-time</button>
         </div>
 
         <div id="modeGroup" class="liquid segmented" data-mode="daily" role="group" aria-label="Ansicht">
           <span class="segmented-thumb" aria-hidden="true"></span>
-          <button type="button" class="seg-btn active" data-mode="daily">Täglich</button>
-          <button type="button" class="seg-btn" data-mode="total">Gesamt</button>
+          <button type="button" class="seg-btn active" data-mode="daily">Daily</button>
+          <button type="button" class="seg-btn" data-mode="total">All-time</button>
         </div>
       </div>
 
@@ -344,14 +344,14 @@
       <table>
         <thead>
           <tr>
-            <th>Datum</th>
-            <th>Täglich</th>
-            <th>Gesamt</th>
+            <th>Date</th>
+            <th>Daily</th>
+            <th>All-time</th>
           </tr>
         </thead>
         <tbody id="historyBody">
           <tr>
-            <td colspan="3" class="empty-msg">Lade data.json…</td>
+            <td colspan="3" class="empty-msg">Loading data.json…</td>
           </tr>
         </tbody>
       </table>
@@ -458,7 +458,7 @@
 
       const tbody = document.getElementById("historyBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="3" class="empty-msg">Keine Einträge</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="3" class="empty-msg">No entries</td></tr>`;
       } else {
         tbody.innerHTML = [...filtered]
           .reverse()
@@ -484,7 +484,7 @@
           labels: filtered.map((e) => e.displayDate),
           datasets: [
             {
-              label: isTotal ? "Gesamtspielzeit (h)" : "Tägliche Spielzeit (h)",
+              label: isTotal ? "Total playtime" : "Daily playtime",
               data: filtered.map((e) => (isTotal ? Math.round(e.totalHours) : Math.round(e.hours))),
               borderColor: "#ffffff",
               backgroundColor: isTotal ? "rgba(255, 255, 255, 0.22)" : "rgba(255, 255, 255, 0.62)",
