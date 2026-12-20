@@ -48,7 +48,7 @@ const exactMatch = results.find(
   (r) => r?.socialMetadata?.onlineId?.toLowerCase() === PSN_USERNAME.toLowerCase()
 );
 
-const accountId = exactMatch?.socialMetadata?.accountId;
+const accountId = "me";
 if (!accountId) throw new Error(`Exakter Account ${PSN_USERNAME} nicht gefunden.`);
 
   let matchedGame = null;
