@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>GTA 6 Spielzeit-Tracker – wellwellwell_guy</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      min-height: 100vh;
+      margin: 0;
+      color: #f8fafc;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(255, 46, 147, 0.34) 0%, transparent 45%),
+        radial-gradient(circle at 85% 18%, rgba(0, 240, 255, 0.28) 0%, transparent 44%),
+        radial-gradient(circle at 50% 88%, rgba(255, 110, 48, 0.32) 0%, transparent 52%),
+        linear-gradient(160deg, #0b021a 0%, #1d0638 40%, #3a0ca3 72%, #6a0b6c 100%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+      position: relative;
+    }
+
+    /* Animierte Ambient Orbs für Tiefe */
+    .ambient-orb {
+      position: fixed;
+      border-radius: 9999px;
+      filter: blur(85px);
+      opacity: 0.42;
+      z-index: 0;
+      pointer-events: none;
+      animation: floatOrb 15s ease-in-out infinite alternate;
+    }
+
+    .orb-1 {
+      width: 360px;
+      height: 360px;
+      background: radial-gradient(circle, #ff2e93, transparent 70%);
+      top: -70px;
+      left: -60px;
+    }
+
+    .orb-2 {
+      width: 400px;
+      height: 400px;
+      background: radial-gradient(circle, #00f0ff, transparent 70%);
+      top: 16%;
+      right: -100px;
+      animation-delay: -5s;
+    }
+
+    .orb-3 {
+      width: 440px;
+      height: 440px;
+      background: radial-gradient(circle, #ff7a18, #ff2e93, transparent 75%);
+      bottom: -140px;
+      left: 28%;
+      animation-delay: -9s;
+      opacity: 0.32;
+    }
+
+    @keyframes floatOrb {
+      0% { transform: translate(0, 0) scale(1); }
+      100% { transform: translate(32px, -22px) scale(1.07); }
+    }
+
+    /* Vice City Sonne */
+    .sunset-sun {
+      position: fixed;
+      bottom: 11vh;
+      left: 50%;
+      transform: translateX(-50%);
+      width: min(440px, 80vw);
+      height: min(440px, 80vw);
+      border-radius: 9999px;
+      background: linear-gradient(180deg, #ffe066 0%, #ff7a18 38%, #ff2e93 78%, #7209b7 100%);
+      opacity: 0.17;
+      filter: blur(2px);
+      mask-image: repeating-linear-gradient(
+        to bottom,
+        black 0px,
+        black 18px,
+        transparent 18px,
+        transparent 22px
+      );
+      -webkit-mask-image: repeating-linear-gradient(
+        to bottom,
+        black 0px,
+        black 18px,
+        transparent 18px,
+        transparent 22px
+      );
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Retro Neon Horizont-Gitter */
+    .retro-grid {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 36vh;
+      background-image:
+        linear-gradient(to right, rgba(255, 46, 147, 0.18) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(0, 240, 255, 0.15) 1px, transparent 1px);
+      background-size: 48px 34px;
+      transform: perspective(420px) rotateX(62deg);
+      transform-origin: bottom center;
+      mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.72), transparent 95%);
+      -webkit-mask-image: linear-gradient(to top, rgba(0, 0, 0, 0.72), transparent 95%);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Palmen-Silhouetten */
+    .palm-left,
+    .palm-right {
+      position: fixed;
+      bottom: -8px;
+      width: 230px;
+      max-width: 36vw;
+      opacity: 0.24;
+      pointer-events: none;
+      z-index: 0;
+      filter: drop-shadow(0 0 18px rgba(255, 46, 147, 0.35));
+    }
+
+    .palm-left {
+      left: -18px;
+    }
+
+    .palm-right {
+      right: -18px;
+      transform: scaleX(-1);
+    }
+
+    /* Ultra-transparentes Waterdrop Liquid Glass */
+    .liquid-glass {
+      position: relative;
+      background: rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(6px) saturate(145%);
+      -webkit-backdrop-filter: blur(6px) saturate(145%);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-top-color: rgba(255, 255, 255, 0.65);
+      border-left-color: rgba(255, 255, 255, 0.42);
+      border-right-color: rgba(0, 240, 255, 0.28);
+      border-bottom-color: rgba(255, 105, 180, 0.38);
+      box-shadow:
+        0 18px 42px -12px rgba(5, 1, 18, 0.55),
+        inset 0 1px 1px rgba(255, 255, 255, 0.78),
+        inset 0 -1px 2px rgba(255, 105, 180, 0.42),
+        inset -2px -2px 10px rgba(0, 240, 255, 0.22),
+        inset 0 0 18px rgba(255, 255, 255, 0.05);
+      border-radius: 24px;
+      overflow: hidden;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .liquid-glass::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 6%;
+      right: 26%;
+      height: 36%;
+      background: radial-gradient(
+        ellipse at 28% 0%,
+        rgba(255, 255, 255, 0.22) 0%,
+        rgba(255, 255, 255, 0.05) 48%,
+        transparent 76%
+      );
+      pointer-events: none;
+      border-radius: 999px;
+      z-index: 0;
+    }
+
+    .liquid-glass > * {
+      position: relative;
+      z-index: 1;
+    }
+
+    .liquid-glass:hover {
+      border-color: rgba(255, 255, 255, 0.4);
+      box-shadow:
+        0 22px 48px -12px rgba(5, 1, 18, 0.62),
+        0 0 28px -10px rgba(0, 240, 255, 0.34),
+        inset 0 1px 2px rgba(255, 255, 255, 0.9),
+        inset 0 -1px 3px rgba(255, 105, 180, 0.52),
+        inset -2px -2px 12px rgba(0, 240, 255, 0.3);
+    }
+
+    .text-vice-gradient {
+      background: linear-gradient(90deg, #ff7eb3 0%, #ff2e93 38%, #ffbe0b 70%, #00f0ff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 4, 32, 0.35); }
+    ::-webkit-scrollbar-thumb {
+      background: linear-gradient(180deg, #ff2e93, #00f0ff);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="p-4 sm:p-6 md:p-8">
+
+  <!-- Vice City Hintergrund-Elemente -->
+  <div class="ambient-orb orb-1"></div>
+  <div class="ambient-orb orb-2"></div>
+  <div class="ambient-orb orb-3"></div>
+  <div class="sunset-sun"></div>
+  <div class="retro-grid"></div>
+
+  <!-- Palmen-Silhouetten (inline SVG) -->
+  <svg class="palm-left" viewBox="0 0 220 260" fill="#090114" aria-hidden="true">
+    <path d="M98,260 C102,190 95,130 78,80 C70,58 58,42 46,32 L54,28 C68,38 82,56 92,78 C110,122 118,185 114,260 Z"/>
+    <path d="M50,35 C30,15 10,20 0,32 C18,28 36,30 48,42 Z"/>
+    <path d="M50,34 C40,6 20,2 6,12 C24,10 38,18 46,36 Z"/>
+    <path d="M54,32 C65,4 92,0 112,14 C92,10 72,18 58,36 Z"/>
+    <path d="M56,36 C82,22 115,28 132,48 C108,38 82,36 58,44 Z"/>
+    <path d="M54,40 C78,44 98,64 108,88 C92,68 74,52 52,46 Z"/>
+    <path d="M46,38 C28,48 16,66 12,88 C24,70 36,54 50,44 Z"/>
+  </svg>
+  <svg class="palm-right" viewBox="0 0 220 260" fill="#090114" aria-hidden="true">
+    <path d="M98,260 C102,190 95,130 78,80 C70,58 58,42 46,32 L54,28 C68,38 82,56 92,78 C110,122 118,185 114,260 Z"/>
+    <path d="M50,35 C30,15 10,20 0,32 C18,28 36,30 48,42 Z"/>
+    <path d="M50,34 C40,6 20,2 6,12 C24,10 38,18 46,36 Z"/>
+    <path d="M54,32 C65,4 92,0 112,14 C92,10 72,18 58,36 Z"/>
+    <path d="M56,36 C82,22 115,28 132,48 C108,38 82,36 58,44 Z"/>
+    <path d="M54,40 C78,44 98,64 108,88 C92,68 74,52 52,46 Z"/>
+    <path d="M46,38 C28,48 16,66 12,88 C24,70 36,54 50,44 Z"/>
+  </svg>
+
+  <!-- Hauptcontainer -->
+  <main class="relative z-10 max-w-6xl mx-auto space-y-6">
+
+    <!-- 1. Header -->
+    <header class="liquid-glass p-5 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+      <div class="space-y-1">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/25 text-xs font-semibold tracking-wide text-cyan-300">
+          <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse shadow-[0_0_8px_#00f0ff]"></span>
+          VICE CITY EDITION • WATERDROP LIQUID GLASS
+        </div>
+        <h1 class="text-2xl sm:text-4xl font-extrabold tracking-tight text-vice-gradient">
+          GTA 6 Spielzeit-Tracker
+        </h1>
+        <p class="text-sm text-pink-100/85">
+          PSN Account: <span class="font-semibold text-white">wellwellwell_guy</span> • Täglicher Auto-Check um 00:00 MET
+        </p>
+      </div>
+
+      <!-- Live Countdown Badge -->
+      <div class="px-5 py-3 rounded-2xl bg-white/5 border border-white/25 text-center sm:text-right shadow-[inset_0_1px_1px_rgba(255,255,255,0.45)] shrink-0">
+        <div class="text-[11px] uppercase tracking-wider text-pink-200/80 font-medium">Nächster Auto-Check (00:00 MET)</div>
+        <div id="countdownTimer" class="text-2xl font-bold font-mono text-cyan-300 tracking-wider">00:00:00</div>
+      </div>
+    </header>
+
+    <!-- 2. Stat Cards (4 Karten) -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="liquid-glass p-5">
+        <div class="text-xs uppercase tracking-wider text-pink-200/80 font-semibold">Account</div>
+        <div class="text-xl font-bold text-white mt-1.5 truncate">wellwellwell_guy</div>
+        <div class="text-xs text-cyan-300/90 mt-1">PlayStation Network</div>
+      </div>
+
+      <div class="liquid-glass p-5">
+        <div class="text-xs uppercase tracking-wider text-pink-200/80 font-semibold">Spiel</div>
+        <div class="text-lg font-bold text-white mt-1.5 leading-snug">Grand Theft Auto VI</div>
+        <div class="text-xs text-pink-200/80 mt-1">Getrackter Titel</div>
+      </div>
+
+      <div class="liquid-glass p-5">
+        <div class="text-xs uppercase tracking-wider text-pink-200/80 font-semibold">Gesamtspielzeit</div>
+        <div id="statTotal" class="text-2xl font-extrabold text-vice-gradient mt-1">0,0 Std.</div>
+        <div id="statDaysCount" class="text-xs text-pink-100/75 mt-1">0 erfasste Tage</div>
+      </div>
+
+      <div class="liquid-glass p-5">
+        <div class="text-xs uppercase tracking-wider text-pink-200/80 font-semibold">Ø Spielzeit / Tag</div>
+        <div id="statAvg" class="text-2xl font-extrabold text-cyan-300 mt-1">0,0 Std.</div>
+        <div class="text-xs text-pink-100/75 mt-1">Durchschnitt / Tag</div>
+      </div>
+    </section>
+
+    <!-- 3. Interactive Bar Chart -->
+    <section class="liquid-glass p-5 sm:p-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-5">
+        <div>
+          <h2 class="text-lg font-bold text-white">Tägliche Spielzeit (Balkendiagramm)</h2>
+          <p class="text-xs text-pink-100/75">GTA 6 Spielstunden pro Tag • Vice City Neon-Ansicht</p>
+        </div>
+        <div id="dataSourceBadge" class="inline-flex items-center gap-2 text-xs text-pink-100/85 bg-white/5 px-3 py-1.5 rounded-full border border-white/20">
+          <span class="w-2.5 h-2.5 rounded-full bg-cyan-400 inline-block"></span>
+          Lade Daten...
+        </div>
+      </div>
+      <div class="relative h-72 sm:h-80 w-full">
+        <canvas id="playtimeChart"></canvas>
+      </div>
+    </section>
+
+    <!-- 4. Read-Only History Table -->
+    <section class="liquid-glass p-5 sm:p-6">
+      <div class="mb-4">
+        <h2 class="text-lg font-bold text-white">Gespeicherte Historie (00:00 MET)</h2>
+        <p class="text-xs text-pink-100/75">Schreibgeschützte Übersicht aller erfassten Tageswerte für wellwellwell_guy</p>
+      </div>
+
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-white/15 text-[11px] uppercase tracking-wider text-pink-200/80">
+              <th class="py-3 px-3">Datum (00:00 MET)</th>
+              <th class="py-3 px-3">Spiel</th>
+              <th class="py-3 px-3">Spielzeit (Std.)</th>
+              <th class="py-3 px-3 text-right">Quelle</th>
+            </tr>
+          </thead>
+          <tbody id="historyTableBody" class="divide-y divide-white/10 text-sm"></tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="hidden text-center py-10 text-pink-100/65 text-sm">
+        Noch keine Spielzeit-Daten vorhanden.
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // HIER KANNST DU DEINE EIGENEN DATEN UND SPIELZEITEN MANUELL EINTRAGEN:
+    // Format: { date: 'JJJJ-MM-TT', hours: STUNDEN, source: 'Manuell' }
+    // Beispiel: { date: '2026-12-21', hours: 3.5, source: 'Manuell' }
+    // =========================================================================
+    const MANUAL_HISTORY = [
+      { date: '2026-12-14', hours: 2.5, source: 'Manuell' },
+      { date: '2026-12-15', hours: 3.8, source: 'Manuell' },
+      { date: '2026-12-16', hours: 1.6, source: 'Manuell' },
+      { date: '2026-12-17', hours: 4.2, source: 'Manuell' },
+      { date: '2026-12-18', hours: 5.4, source: 'Manuell' },
+      { date: '2026-12-19', hours: 3.9, source: 'Manuell' }
+    ];
+
+    let chartInstance = null;
+
+    function formatDateDE(isoStr) {
+      const parts = isoStr.split('-');
+      if (parts.length !== 3) return isoStr;
+      return `${parts[2]}.${parts[1]}.${parts[0]}`;
+    }
+
+    function getSourceBadge(source) {
+      if (source === 'API') {
+        return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-cyan-500/20 text-cyan-200 border border-cyan-400/40">API</span>';
+      }
+      return '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-200 border border-amber-400/40">Manuell</span>';
+    }
+
+    function updateCountdown() {
+      const now = new Date();
+      const midnight = new Date(now);
+      midnight.setHours(24, 0, 0, 0);
+      const diffMs = Math.max(0, midnight - now);
+
+      const hrs = Math.floor(diffMs / (1000 * 60 * 60));
+      const mins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+      const secs = Math.floor((diffMs % (1000 * 60)) / 1000);
+
+      document.getElementById('countdownTimer').textContent =
+        `${String(hrs).padStart(2, '0')}:${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+    }
+
+    /**
+     * Lädt automatisch ./data.json (von GitHub Actions aktualisiert)
+     * und kombiniert die Daten sauber mit MANUAL_HISTORY.
+     * Einträge aus data.json überschreiben dabei gleichdatierte manuelle Einträge.
+     */
+    async function loadPlaytimeData() {
+      const mergedMap = new Map();
+
+      // 1. Zuerst manuelle Einträge aus dem Code laden
+      MANUAL_HISTORY.forEach(item => {
+        if (item && item.date && typeof item.hours === 'number') {
+          mergedMap.set(item.date, {
+            date: item.date,
+            hours: item.hours,
+            source: item.source || 'Manuell'
+          });
+        }
+      });
+
+      let apiLoaded = false;
+
+      // 2. Live-Daten aus ./data.json abrufen (ohne Browser-Cache)
+      try {
+        const response = await fetch('./data.json', { cache: 'no-store' });
+        if (response.ok) {
+          const jsonData = await response.json();
+          const apiEntries = Array.isArray(jsonData)
+            ? jsonData
+            : (Array.isArray(jsonData.history) ? jsonData.history : []);
+
+          if (apiEntries.length > 0) {
+            apiEntries.forEach(item => {
+              if (item && item.date && item.hours !== undefined) {
+                mergedMap.set(item.date, {
+                  date: item.date,
+                  hours: parseFloat(item.hours) || 0,
+                  source: 'API'
+                });
+              }
+            });
+            apiLoaded = true;
+          }
+        }
+      } catch (err) {
+        // Fallback auf MANUAL_HISTORY, falls data.json noch nicht existiert
+      }
+
+      const finalData = Array.from(mergedMap.values()).sort((a, b) => a.date.localeCompare(b.date));
+      const badge = document.getElementById('dataSourceBadge');
+
+      if (apiLoaded) {
+        badge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-cyan-400 shadow-[0_0_8px_#00f0ff] inline-block"></span> Live (data.json + Manuell)';
+      } else {
+        badge.innerHTML = '<span class="w-2.5 h-2.5 rounded-full bg-amber-400 inline-block"></span> Manuelle Daten (Fallback)';
+      }
+
+      renderDashboard(finalData);
+    }
+
+    function renderDashboard(data) {
+      const total = data.reduce((sum, item) => sum + item.hours, 0);
+      const avg = data.length ? total / data.length : 0;
+
+      document.getElementById('statTotal').textContent = `${total.toFixed(1).replace('.', ',')} Std.`;
+      document.getElementById('statDaysCount').textContent = `${data.length} ${data.length === 1 ? 'erfasster Tag' : 'erfasste Tage'}`;
+      document.getElementById('statAvg').textContent = `${avg.toFixed(1).replace('.', ',')} Std.`;
+
+      const tbody = document.getElementById('historyTableBody');
+      const emptyState = document.getElementById('emptyState');
+      tbody.innerHTML = '';
+
+      if (data.length === 0) {
+        emptyState.classList.remove('hidden');
+      } else {
+        emptyState.classList.add('hidden');
+        [...data].reverse().forEach(item => {
+          const tr = document.createElement('tr');
+          tr.className = 'hover:bg-white/5 transition-colors';
+          tr.innerHTML = `
+            <td class="py-3.5 px-3 font-medium text-white whitespace-nowrap">${formatDateDE(item.date)}</td>
+            <td class="py-3.5 px-3 text-pink-100/90 whitespace-nowrap">GTA 6</td>
+            <td class="py-3.5 px-3 whitespace-nowrap">
+              <span class="px-2.5 py-1 rounded-full text-xs font-bold bg-gradient-to-r from-pink-500/25 to-cyan-500/25 border border-white/25 text-cyan-200">
+                ${item.hours.toFixed(1).replace('.', ',')} Std.
+              </span>
+            </td>
+            <td class="py-3.5 px-3 text-right whitespace-nowrap">${getSourceBadge(item.source)}</td>
+          `;
+          tbody.appendChild(tr);
+        });
+      }
+
+      renderChart(data);
+    }
+
+    function renderChart(data) {
+      const ctx = document.getElementById('playtimeChart').getContext('2d');
+      if (chartInstance) {
+        chartInstance.destroy();
+      }
+
+      const barGradient = ctx.createLinearGradient(0, 0, 0, 320);
+      barGradient.addColorStop(0, 'rgba(255, 46, 147, 0.95)');
+      barGradient.addColorStop(0.55, 'rgba(255, 122, 24, 0.85)');
+      barGradient.addColorStop(1, 'rgba(0, 240, 255, 0.85)');
+
+      const hoverGradient = ctx.createLinearGradient(0, 0, 0, 320);
+      hoverGradient.addColorStop(0, '#ff4da6');
+      hoverGradient.addColorStop(1, '#00f0ff');
+
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: data.map(d => {
+            const parts = d.date.split('-');
+            return parts.length === 3 ? `${parts[2]}.${parts[1]}.` : d.date;
+          }),
+          datasets: [{
+            label: 'GTA 6 Spielzeit (Std.)',
+            data: data.map(d => d.hours),
+            backgroundColor: barGradient,
+            hoverBackgroundColor: hoverGradient,
+            borderColor: 'rgba(255, 255, 255, 0.52)',
+            borderWidth: 1,
+            borderRadius: { topLeft: 10, topRight: 10, bottomLeft: 4, bottomRight: 4 },
+            borderSkipped: false,
+            maxBarThickness: 56
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 500, easing: 'easeOutQuart' },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: 'rgba(18, 4, 40, 0.9)',
+              borderColor: 'rgba(255, 255, 255, 0.3)',
+              borderWidth: 1,
+              titleColor: '#00f0ff',
+              bodyColor: '#ffffff',
+              padding: 12,
+              cornerRadius: 12,
+              displayColors: false,
+              callbacks: {
+                title: (items) => {
+                  const idx = items[0].dataIndex;
+                  return data[idx] ? `Datum: ${formatDateDE(data[idx].date)}` : '';
+                },
+                label: (item) => `Spielzeit: ${item.raw.toFixed(1).replace('.', ',')} Std.`
+              }
+            }
+          },
+          scales: {
+            x: {
+              ticks: { color: 'rgba(248, 250, 252, 0.85)', font: { family: 'Inter', weight: '500' } },
+              grid: { display: false },
+              border: { color: 'rgba(255, 255, 255, 0.16)' }
+            },
+            y: {
+              beginAtZero: true,
+              suggestedMax: 6,
+              ticks: {
+                color: 'rgba(248, 250, 252, 0.78)',
+                font: { family: 'Inter' },
+                callback: (val) => `${val} h`
+              },
+              grid: { color: 'rgba(255, 255, 255, 0.08)' },
+              border: { display: false }
+            }
+          }
+        }
+      });
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateCountdown();
+      setInterval(updateCountdown, 1000);
+      loadPlaytimeData();
+    });
+  </script>
+</body>
+</html>
