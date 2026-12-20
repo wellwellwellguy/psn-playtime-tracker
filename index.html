@@ -454,7 +454,7 @@
         document.querySelector(`#rangeGroup .range-btn[data-range="${state.range}"]`).textContent;
 
       document.getElementById("kpiAvg").textContent = `${avg} h`;
-      document.getElementById("kpiAvgSub").textContent = `${filtered.length} Tage`;
+      document.getElementById("kpiAvgSub").textContent = `${filtered.length} days`;
 
       const tbody = document.getElementById("historyBody");
       if (!filtered.length) {
