@@ -12,21 +12,32 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 0
-      - uses: actions/setup-node@v4
+          persist-credentials: true
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
         with:
           node-version: "20"
-      - run: npm init -y && npm install psn-api
-      - run: node fetch-psn.js
+
+      - name: Install psn-api
+        run: npm init -y && npm install psn-api
+
+      - name: Fetch PSN playtime
+        run: node fetch-psn.js
         env:
           PSN_NPSSO: ${{ secrets.PSN_NPSSO }}
-      - run: |
+
+      - name: Commit and push data.json
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git pull --rebase origin main || true
           git add data.json
-          git commit -m "Update GTA 6 Spielzeit" || exit 0
-          git push origin main
+          git diff --cached --quiet || git commit -m "Update GTA 6 Spielzeit"
+          git push "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" HEAD:main
