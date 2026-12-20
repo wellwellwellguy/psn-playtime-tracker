@@ -12,32 +12,58 @@ jobs:
   fetch:
     runs-on: ubuntu-latest
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-        with:
-          ref: main
-          persist-credentials: true
-
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "20"
 
-      - name: Install psn-api
-        run: npm init -y && npm install psn-api
-
-      - name: Fetch PSN playtime
-        run: node fetch-psn.js
-        env:
-          PSN_NPSSO: ${{ secrets.PSN_NPSSO }}
-
-      - name: Commit and push data.json
+      - name: Fetch script and current data.json via GitHub API
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           REPO: ${{ github.repository }}
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add data.json
-          git diff --cached --quiet || git commit -m "Update GTA 6 Spielzeit"
-          git push "https://x-access-token:${GH_TOKEN}@github.com/${REPO}.git" HEAD:main
+          set -euo pipefail
+          mkdir -p work
+          curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github.raw" \
+            "https://api.github.com/repos/${REPO}/contents/fetch-psn.js?ref=main" -o work/fetch-psn.js
+
+          STATUS_CODE=$(curl -s -o work/data.json -w "%{http_code}" \
+            -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github.raw" \
+            "https://api.github.com/repos/${REPO}/contents/data.json?ref=main")
+          if [ "$STATUS_CODE" != "200" ]; then
+            echo "[]" > work/data.json
+          fi
+
+      - name: Install psn-api and run check
+        env:
+          PSN_NPSSO: ${{ secrets.PSN_NPSSO }}
+        run: |
+          set -euo pipefail
+          cd work
+          npm init -y >/dev/null 2>&1
+          npm install psn-api --no-audit --no-fund
+          node fetch-psn.js
+
+      - name: Update data.json via GitHub API
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          SHA=$(curl -fsSL -H "Authorization: Bearer ${GH_TOKEN}" \
+            "https://api.github.com/repos/${REPO}/contents/data.json?ref=main" \
+            | node -e "const d = JSON.parse(require('fs').readFileSync(0,'utf8')); console.log(d.sha || '');")
+
+          CONTENT_B64=$(base64 -w 0 work/data.json)
+
+          if [ -n "$SHA" ]; then
+            PAYLOAD=$(printf '{"message":"Update GTA 6 Spielzeit","content":"%s","sha":"%s","branch":"main"}' "$CONTENT_B64" "$SHA")
+          else
+            PAYLOAD=$(printf '{"message":"Update GTA 6 Spielzeit","content":"%s","branch":"main"}' "$CONTENT_B64")
+          fi
+
+          curl -fsSL -X PUT \
+            -H "Authorization: Bearer ${GH_TOKEN}" \
+            -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${REPO}/contents/data.json" \
+            -d "$PAYLOAD" >/dev/null
