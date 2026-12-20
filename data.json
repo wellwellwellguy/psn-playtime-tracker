@@ -1,26 +1,188 @@
 [
   {
+    "date": "2026-11-19",
+    "hours": 7,
+    "totalHours": 7,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-11-20",
+    "hours": 5,
+    "totalHours": 12,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-11-21",
+    "hours": 15,
+    "totalHours": 27,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-11-22",
+    "hours": 11,
+    "totalHours": 38,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-11-23",
+    "hours": 7,
+    "totalHours": 45,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-11-24",
+    "hours": 7,
+    "totalHours": 52,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-11-25",
+    "hours": 4,
+    "totalHours": 56,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-11-26",
+    "hours": 6,
+    "totalHours": 62,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-11-27",
+    "hours": 4,
+    "totalHours": 66,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-11-28",
+    "hours": 15,
+    "totalHours": 81,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-11-29",
+    "hours": 13,
+    "totalHours": 94,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-11-30",
+    "hours": 6,
+    "totalHours": 100,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-12-01",
+    "hours": 7,
+    "totalHours": 107,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-12-02",
+    "hours": 3,
+    "totalHours": 110,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-12-03",
+    "hours": 3,
+    "totalHours": 113,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-12-04",
+    "hours": 8,
+    "totalHours": 121,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-12-05",
+    "hours": 9,
+    "totalHours": 130,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-12-06",
+    "hours": 11,
+    "totalHours": 141,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-12-07",
+    "hours": 13,
+    "totalHours": 154,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-12-08",
+    "hours": 12,
+    "totalHours": 166,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-12-09",
+    "hours": 5,
+    "totalHours": 171,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-12-10",
+    "hours": 5,
+    "totalHours": 176,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-12-11",
+    "hours": 2,
+    "totalHours": 178,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-12-12",
+    "hours": 3,
+    "totalHours": 181,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-12-13",
+    "hours": 11,
+    "totalHours": 192,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-12-14",
+    "hours": 6,
+    "totalHours": 198,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-12-15",
+    "hours": 8,
+    "totalHours": 206,
+    "source": "Commit"
+  },
+  {
+    "date": "2026-12-16",
+    "hours": 3,
+    "totalHours": 209,
+    "source": "Commit"
+  },
+  {
     "date": "2026-12-17",
-    "hours": 0,
-    "totalHours": 0,
-    "source": "API"
+    "hours": 4,
+    "totalHours": 213,
+    "source": "Commit"
   },
   {
     "date": "2026-12-18",
-    "hours": 0,
-    "totalHours": 0,
-    "source": "API"
+    "hours": 4,
+    "totalHours": 217,
+    "source": "Commit"
   },
   {
     "date": "2026-12-19",
-    "hours": 0,
-    "totalHours": 0,
-    "source": "API"
-  },
-  {
-    "date": "2026-12-20",
-    "hours": 230.17,
-    "totalHours": 230.17,
-    "source": "API"
+    "hours": 13,
+    "totalHours": 230,
+    "source": "Commit"
   }
 ]
