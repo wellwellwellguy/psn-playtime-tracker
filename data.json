@@ -16,5 +16,11 @@
     "hours": 0,
     "totalHours": 0,
     "source": "API"
+  },
+  {
+    "date": "2026-12-20",
+    "hours": 230.17,
+    "totalHours": 230.17,
+    "source": "API"
   }
 ]
