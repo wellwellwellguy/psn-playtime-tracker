@@ -7,19 +7,8 @@
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --glass-bg: rgba(255, 255, 255, 0.09);
-      --glass-bg-hover: rgba(255, 255, 255, 0.15);
-      --glass-border: rgba(255, 255, 255, 0.28);
-      --glass-rim: rgba(255, 255, 255, 0.72);
-      --glass-shadow:
-        0 20px 50px rgba(0, 0, 0, 0.36),
-        0 2px 8px rgba(0, 0, 0, 0.22),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
-        inset 0 -1.5px 2px rgba(255, 255, 255, 0.16),
-        inset 10px 0 18px -14px rgba(120, 220, 255, 0.35),
-        inset -10px 0 18px -14px rgba(255, 120, 210, 0.3);
       --text: #ffffff;
-      --muted: rgba(255, 255, 255, 0.72);
+      --muted: rgba(255, 255, 255, 0.78);
       --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
     }
 
@@ -36,7 +25,7 @@
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
       color: var(--text);
       background:
-        linear-gradient(180deg, rgba(10, 12, 20, 0.42) 0%, rgba(10, 12, 20, 0.62) 100%),
+        linear-gradient(180deg, rgba(6, 9, 16, 0.2) 0%, rgba(6, 9, 16, 0.42) 100%),
         url("./gtavi.jpg") center / cover fixed no-repeat;
       padding: 42px 18px 64px;
     }
@@ -58,7 +47,7 @@
       font-size: clamp(2rem, 4.4vw, 3rem);
       font-weight: 650;
       letter-spacing: -0.03em;
-      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
+      text-shadow: 0 10px 30px rgba(0, 0, 0, 0.55);
     }
 
     .hero p {
@@ -70,32 +59,12 @@
 
     .liquid {
       position: relative;
-      background: var(--glass-bg);
-      backdrop-filter: blur(28px) saturate(185%) contrast(1.06);
-      -webkit-backdrop-filter: blur(28px) saturate(185%) contrast(1.06);
-      border: 1px solid var(--glass-border);
-      box-shadow: var(--glass-shadow);
-      overflow: hidden;
-    }
-
-    .liquid::before {
-      content: "";
-      position: absolute;
-      inset: 0;
-      border-radius: inherit;
-      padding: 1px;
-      background: linear-gradient(
-        135deg,
-        rgba(255, 255, 255, 0.75) 0%,
-        rgba(255, 255, 255, 0.14) 32%,
-        rgba(125, 235, 255, 0.35) 56%,
-        rgba(255, 255, 255, 0.08) 78%,
-        rgba(255, 145, 225, 0.55) 100%
-      );
-      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
-      -webkit-mask-composite: xor;
-      mask-composite: exclude;
-      pointer-events: none;
+      background: transparent;
+      backdrop-filter: var(--lg-filter, blur(14px) saturate(165%));
+      -webkit-backdrop-filter: var(--lg-filter, blur(14px) saturate(165%));
+      border: none;
+      box-shadow: 0 18px 44px rgba(0, 0, 0, 0.14);
+      isolation: isolate;
     }
 
     .card {
@@ -157,7 +126,7 @@
 
     .range-btn {
       appearance: none;
-      border: 1px solid transparent;
+      border: none;
       background: transparent;
       color: var(--muted);
       font: inherit;
@@ -166,21 +135,18 @@
       padding: 5px 11px;
       border-radius: 999px;
       cursor: pointer;
-      transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.25s var(--ease-spring);
+      transition: color 0.2s ease, background 0.2s ease, transform 0.25s var(--ease-spring);
     }
 
     .range-btn:hover {
       color: var(--text);
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.08);
+      transform: scale(1.04);
     }
 
     .range-btn.active {
       color: #ffffff;
-      background: rgba(255, 255, 255, 0.22);
-      border-color: rgba(255, 255, 255, 0.55);
-      box-shadow:
-        inset 0 1px 1px rgba(255, 255, 255, 0.8),
-        0 4px 14px rgba(0, 0, 0, 0.2);
+      background: rgba(255, 255, 255, 0.14);
     }
 
     .segmented {
@@ -199,18 +165,13 @@
       left: 4px;
       width: calc(50% - 4px);
       border-radius: 999px;
-      background: linear-gradient(
-        160deg,
-        rgba(255, 255, 255, 0.34) 0%,
-        rgba(255, 255, 255, 0.14) 100%
-      );
-      border: 1px solid rgba(255, 255, 255, 0.65);
-      box-shadow:
-        0 6px 18px rgba(0, 0, 0, 0.26),
-        inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
-        inset 0 -1px 2px rgba(255, 255, 255, 0.25);
+      background: rgba(255, 255, 255, 0.06);
+      backdrop-filter: var(--lg-thumb-filter, blur(8px) saturate(180%));
+      -webkit-backdrop-filter: var(--lg-thumb-filter, blur(8px) saturate(180%));
+      border: none;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
       transform: translateX(0%);
-      transition: transform 0.46s var(--ease-spring);
+      transition: transform 0.48s var(--ease-spring);
       pointer-events: none;
       z-index: 0;
     }
@@ -260,7 +221,7 @@
     th, td {
       padding: 12px 14px;
       text-align: left;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
     }
 
     th {
@@ -292,6 +253,10 @@
   </style>
 </head>
 <body>
+  <svg id="lgSvgDefs" width="0" height="0" style="position:fixed;pointer-events:none" color-interpolation-filters="sRGB" aria-hidden="true">
+    <defs id="lgDefs"></defs>
+  </svg>
+
   <main class="app">
     <header class="hero">
       <h1>GTA 6 Playtime</h1>
@@ -299,26 +264,26 @@
     </header>
 
     <section class="kpis">
-      <div class="liquid kpi">
+      <div class="liquid kpi" data-lg-radius="24" data-lg-bezel="34" data-lg-scale="44">
         <div class="kpi-label">Total playtime</div>
         <div id="kpiTotal" class="kpi-value">—</div>
         <div id="kpiTotalSub" class="kpi-sub">—</div>
       </div>
-      <div class="liquid kpi">
+      <div class="liquid kpi" data-lg-radius="24" data-lg-bezel="34" data-lg-scale="44">
         <div class="kpi-label">Playtime in time-section</div>
         <div id="kpiSum" class="kpi-value">—</div>
         <div id="kpiSumSub" class="kpi-sub">All-Time</div>
       </div>
-      <div class="liquid kpi">
+      <div class="liquid kpi" data-lg-radius="24" data-lg-bezel="34" data-lg-scale="44">
         <div class="kpi-label">Avg. / Day</div>
         <div id="kpiAvg" class="kpi-value">—</div>
         <div id="kpiAvgSub" class="kpi-sub">0 Days</div>
       </div>
     </section>
 
-    <section class="liquid card chart-card">
+    <section class="liquid card chart-card" data-lg-radius="28" data-lg-bezel="40" data-lg-scale="50">
       <div class="toolbar">
-        <div id="rangeGroup" class="liquid ranges" role="group" aria-label="Zeitraum">
+        <div id="rangeGroup" class="liquid ranges" data-lg-radius="999" data-lg-bezel="18" data-lg-scale="28" role="group" aria-label="Zeitraum">
           <button type="button" class="range-btn" data-range="3d">3D</button>
           <button type="button" class="range-btn" data-range="5d">5D</button>
           <button type="button" class="range-btn" data-range="week">Week</button>
@@ -328,8 +293,8 @@
           <button type="button" class="range-btn active" data-range="all">All-time</button>
         </div>
 
-        <div id="modeGroup" class="liquid segmented" data-mode="daily" role="group" aria-label="Ansicht">
-          <span class="segmented-thumb" aria-hidden="true"></span>
+        <div id="modeGroup" class="liquid segmented" data-mode="daily" data-lg-radius="999" data-lg-bezel="20" data-lg-scale="30" role="group" aria-label="Ansicht">
+          <span class="segmented-thumb" data-lg-thumb aria-hidden="true"></span>
           <button type="button" class="seg-btn active" data-mode="daily">Daily</button>
           <button type="button" class="seg-btn" data-mode="total">All-time</button>
         </div>
@@ -340,7 +305,7 @@
       </div>
     </section>
 
-    <section class="liquid card table-card">
+    <section class="liquid card table-card" data-lg-radius="28" data-lg-bezel="38" data-lg-scale="48">
       <table>
         <thead>
           <tr>
@@ -359,6 +324,177 @@
   </main>
 
   <script>
+    (function initLiquidGlass() {
+      const isChromium =
+        /Chrome|Chromium|Edg|OPR/.test(navigator.userAgent) && !/Firefox/.test(navigator.userAgent);
+      if (!isChromium) return;
+
+      const svgNS = "http://www.w3.org/2000/svg";
+      const defs = document.getElementById("lgDefs");
+      const n1 = 1.0;
+      const n2 = 1.5;
+
+      function squircleHeight(t) {
+        const clamped = Math.max(0, Math.min(1, t));
+        return Math.pow(1 - Math.pow(1 - clamped, 4), 0.25);
+      }
+
+      function sdfRoundedRect(x, y, w, h, r) {
+        const qx = Math.abs(x - w * 0.5) - (w * 0.5 - r);
+        const qy = Math.abs(y - h * 0.5) - (h * 0.5 - r);
+        const outside = Math.hypot(Math.max(qx, 0), Math.max(qy, 0));
+        const inside = Math.min(Math.max(qx, qy), 0);
+        return outside + inside - r;
+      }
+
+      function buildDisplacementMap(width, height, radius, bezelWidth) {
+        const w = Math.max(64, Math.min(640, Math.round(width)));
+        const h = Math.max(36, Math.min(480, Math.round(height)));
+        const r = Math.min(radius, w * 0.5, h * 0.5);
+        const bezel = Math.max(6, Math.min(bezelWidth, Math.min(w, h) * 0.55));
+
+        const dispCanvas = document.createElement("canvas");
+        dispCanvas.width = w;
+        dispCanvas.height = h;
+        const dispCtx = dispCanvas.getContext("2d");
+        const dispImg = dispCtx.createImageData(w, h);
+
+        const eps = 1.4;
+        let maxDisp = 1;
+        const vectors = new Float32Array(w * h * 2);
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const dist = -sdfRoundedRect(x + 0.5, y + 0.5, w, h, r);
+            const i = (y * w + x) * 2;
+
+            if (dist <= 0 || dist >= bezel) {
+              vectors[i] = 0;
+              vectors[i + 1] = 0;
+              continue;
+            }
+
+            const t = dist / bezel;
+            const h0 = squircleHeight(t - eps / bezel);
+            const h1 = squircleHeight(t + eps / bezel);
+            const dDistX =
+              sdfRoundedRect(x + 0.5 - eps, y + 0.5, w, h, r) -
+              sdfRoundedRect(x + 0.5 + eps, y + 0.5, w, h, r);
+            const dDistY =
+              sdfRoundedRect(x + 0.5, y + 0.5 - eps, w, h, r) -
+              sdfRoundedRect(x + 0.5, y + 0.5 + eps, w, h, r);
+            const normLen = Math.hypot(dDistX, dDistY) || 1;
+            const nx = dDistX / normLen;
+            const ny = dDistY / normLen;
+
+            const edgeFalloff = Math.pow(1 - t, 1.45);
+            const slope = ((h1 - h0) / (2 * (eps / bezel))) * 0.72;
+            const thetaI = Math.atan(Math.abs(slope));
+            const sinT = Math.min(0.96, (n1 / n2) * Math.sin(thetaI));
+            const bend = Math.tan(thetaI - Math.asin(sinT)) * bezel * (0.4 + edgeFalloff * 0.85);
+
+            const dx = nx * bend;
+            const dy = ny * bend;
+            vectors[i] = dx;
+            vectors[i + 1] = dy;
+
+            const mag = Math.hypot(dx, dy);
+            if (mag > maxDisp) maxDisp = mag;
+          }
+        }
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const i = (y * w + x) * 2;
+            const p = (y * w + x) * 4;
+            const rx = Math.max(0, Math.min(255, Math.round(128 + (vectors[i] / maxDisp) * 127)));
+            const gy = Math.max(0, Math.min(255, Math.round(128 + (vectors[i + 1] / maxDisp) * 127)));
+            dispImg.data[p] = rx;
+            dispImg.data[p + 1] = gy;
+            dispImg.data[p + 2] = 128;
+            dispImg.data[p + 3] = 255;
+          }
+        }
+
+        dispCtx.putImageData(dispImg, 0, 0);
+
+        return {
+          dispUrl: dispCanvas.toDataURL("image/png"),
+          maxDisp,
+        };
+      }
+
+      function ensureFilter(id) {
+        let filter = document.getElementById(id);
+        if (filter) return filter;
+
+        filter = document.createElementNS(svgNS, "filter");
+        filter.setAttribute("id", id);
+        filter.setAttribute("x", "0%");
+        filter.setAttribute("y", "0%");
+        filter.setAttribute("width", "100%");
+        filter.setAttribute("height", "100%");
+        filter.setAttribute("primitiveUnits", "userSpaceOnUse");
+
+        const feMap = document.createElementNS(svgNS, "feImage");
+        feMap.setAttribute("result", "map");
+        feMap.setAttribute("preserveAspectRatio", "none");
+
+        const feBlur = document.createElementNS(svgNS, "feGaussianBlur");
+        feBlur.setAttribute("in", "SourceGraphic");
+        feBlur.setAttribute("stdDeviation", "3.5");
+        feBlur.setAttribute("result", "blurred");
+
+        const feDisp = document.createElementNS(svgNS, "feDisplacementMap");
+        feDisp.setAttribute("in", "blurred");
+        feDisp.setAttribute("in2", "map");
+        feDisp.setAttribute("xChannelSelector", "R");
+        feDisp.setAttribute("yChannelSelector", "G");
+        feDisp.setAttribute("result", "refracted");
+
+        filter.append(feMap, feBlur, feDisp);
+        defs.appendChild(filter);
+        return filter;
+      }
+
+      const observer = new ResizeObserver((entries) => {
+        for (const entry of entries) {
+          const el = entry.target;
+          const rect = el.getBoundingClientRect();
+          if (rect.width < 10 || rect.height < 10) continue;
+
+          const id = el.dataset.lgId;
+          const filter = ensureFilter(id);
+          const radius = Number(el.dataset.lgRadius || 24);
+          const bezel = Number(el.dataset.lgBezel || 32);
+          const scaleFactor = Number(el.dataset.lgScale || 40);
+
+          const w = Math.round(rect.width);
+          const h = Math.round(rect.height);
+          const { dispUrl, maxDisp } = buildDisplacementMap(w, h, radius, bezel);
+
+          const feMap = filter.querySelector("feImage");
+          const feDisp = filter.querySelector("feDisplacementMap");
+
+          feMap.setAttribute("x", "0");
+          feMap.setAttribute("y", "0");
+          feMap.setAttribute("width", String(w));
+          feMap.setAttribute("height", String(h));
+          feMap.setAttribute("href", dispUrl);
+
+          feDisp.setAttribute("scale", String(Math.min(maxDisp, scaleFactor)));
+
+          const prop = el.hasAttribute("data-lg-thumb") ? "--lg-thumb-filter" : "--lg-filter";
+          el.style.setProperty(prop, `url(#${id}) saturate(170%)`);
+        }
+      });
+
+      document.querySelectorAll("[data-lg-radius]").forEach((el, idx) => {
+        el.dataset.lgId = `lg-filter-${idx}`;
+        observer.observe(el);
+      });
+    })();
+
     const state = {
       entries: [],
       range: "all",
