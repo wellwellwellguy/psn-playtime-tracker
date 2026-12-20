@@ -3,175 +3,143 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GTA 6 Playtime Tracker — wellwellwell_guy</title>
+  <title>GTA 6 Playtime Tracker</title>
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
   <style>
     :root {
-      --bg-1: #1b092b;
-      --bg-2: #5b1854;
-      --bg-3: #d94e67;
-      --bg-4: #ff9d5c;
-      --glass: rgba(255, 255, 255, 0.12);
-      --glass-strong: rgba(255, 255, 255, 0.2);
-      --border: rgba(255, 255, 255, 0.28);
-      --text: #fff7fb;
-      --muted: rgba(255, 247, 251, 0.76);
-      --cyan: #57f2ff;
-      --pink: #ff5ca8;
-      --amber: #ffd166;
-      --danger: #ff6b8b;
-      --ok: #5ef2b8;
+      --glass-bg: rgba(255, 255, 255, 0.09);
+      --glass-bg-hover: rgba(255, 255, 255, 0.15);
+      --glass-border: rgba(255, 255, 255, 0.28);
+      --glass-rim: rgba(255, 255, 255, 0.72);
+      --glass-shadow:
+        0 20px 50px rgba(0, 0, 0, 0.36),
+        0 2px 8px rgba(0, 0, 0, 0.22),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.65),
+        inset 0 -1.5px 2px rgba(255, 255, 255, 0.16),
+        inset 10px 0 18px -14px rgba(120, 220, 255, 0.35),
+        inset -10px 0 18px -14px rgba(255, 120, 210, 0.3);
+      --text: #ffffff;
+      --muted: rgba(255, 255, 255, 0.72);
+      --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
     }
 
     * {
       box-sizing: border-box;
     }
 
-    body {
+    html, body {
       margin: 0;
-      min-height: 100vh;
-      font-family: Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      min-height: 100%;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Inter", system-ui, sans-serif;
       color: var(--text);
       background:
-        radial-gradient(circle at 20% 18%, rgba(87, 242, 255, 0.26), transparent 36%),
-        radial-gradient(circle at 82% 24%, rgba(255, 92, 168, 0.34), transparent 42%),
-        linear-gradient(160deg, var(--bg-1) 0%, var(--bg-2) 38%, var(--bg-3) 72%, var(--bg-4) 100%);
-      padding: 28px 18px 48px;
+        linear-gradient(180deg, rgba(10, 12, 20, 0.42) 0%, rgba(10, 12, 20, 0.62) 100%),
+        url("./gtavi.png") center / cover fixed no-repeat;
+      padding: 42px 18px 64px;
     }
 
     .app {
-      max-width: 1080px;
+      max-width: 980px;
       margin: 0 auto;
       display: grid;
-      gap: 18px;
+      gap: 20px;
     }
 
-    .glass {
-      background: var(--glass);
-      backdrop-filter: blur(22px) saturate(155%);
-      -webkit-backdrop-filter: blur(22px) saturate(155%);
-      border: 1px solid var(--border);
-      border-radius: 24px;
-      box-shadow:
-        0 18px 48px rgba(17, 5, 28, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.32);
+    .hero {
+      text-align: center;
+      padding: 8px 0 6px;
     }
 
-    .header {
-      padding: 24px 28px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 16px;
-    }
-
-    .title-group h1 {
+    .hero h1 {
       margin: 0;
-      font-size: clamp(1.5rem, 3vw, 2.2rem);
-      letter-spacing: -0.02em;
+      font-size: clamp(2rem, 4.4vw, 3rem);
+      font-weight: 650;
+      letter-spacing: -0.03em;
+      text-shadow: 0 8px 28px rgba(0, 0, 0, 0.45);
     }
 
-    .title-group p {
+    .hero p {
       margin: 6px 0 0;
+      font-size: 0.92rem;
       color: var(--muted);
-      font-size: 0.95rem;
+      letter-spacing: 0.02em;
     }
 
-    .actions {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
+    .liquid {
+      position: relative;
+      background: var(--glass-bg);
+      backdrop-filter: blur(28px) saturate(185%) contrast(1.06);
+      -webkit-backdrop-filter: blur(28px) saturate(185%) contrast(1.06);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      overflow: hidden;
     }
 
-    button {
-      font: inherit;
-      color: var(--text);
-      background: var(--glass-strong);
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      padding: 10px 16px;
-      cursor: pointer;
-      transition: transform 0.14s ease, background 0.14s ease, border-color 0.14s ease;
+    .liquid::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(
+        135deg,
+        rgba(255, 255, 255, 0.75) 0%,
+        rgba(255, 255, 255, 0.14) 32%,
+        rgba(125, 235, 255, 0.35) 56%,
+        rgba(255, 255, 255, 0.08) 78%,
+        rgba(255, 145, 225, 0.55) 100%
+      );
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
     }
 
-    button:hover {
-      transform: translateY(-1px);
-      background: rgba(255, 255, 255, 0.28);
-    }
-
-    button.active {
-      background: linear-gradient(135deg, rgba(87, 242, 255, 0.34), rgba(255, 92, 168, 0.38));
-      border-color: rgba(255, 255, 255, 0.65);
-      font-weight: 600;
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, #ff5ca8, #ff9d5c);
-      border-color: rgba(255, 255, 255, 0.55);
-      font-weight: 600;
-      color: #19071f;
-    }
-
-    .status-bar {
-      padding: 13px 20px;
-      border-radius: 16px;
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      font-size: 0.9rem;
-      border: 1px solid var(--border);
-      background: rgba(22, 8, 34, 0.42);
-    }
-
-    .status-bar.ok {
-      border-color: rgba(94, 242, 184, 0.55);
-    }
-
-    .status-bar.err {
-      border-color: rgba(255, 107, 139, 0.72);
-      color: #ffd7e0;
+    .card {
+      border-radius: 28px;
     }
 
     .kpis {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 14px;
     }
 
     .kpi {
-      padding: 18px 22px;
+      border-radius: 24px;
+      padding: 18px 20px;
     }
 
     .kpi-label {
-      font-size: 0.82rem;
+      font-size: 0.76rem;
       text-transform: uppercase;
-      letter-spacing: 0.08em;
+      letter-spacing: 0.09em;
       color: var(--muted);
     }
 
     .kpi-value {
-      margin-top: 8px;
-      font-size: 1.85rem;
-      font-weight: 700;
+      margin-top: 6px;
+      font-size: clamp(1.5rem, 2.8vw, 2.1rem);
+      font-weight: 650;
+      letter-spacing: -0.02em;
     }
 
     .kpi-sub {
       margin-top: 4px;
-      font-size: 0.84rem;
+      font-size: 0.8rem;
       color: var(--muted);
     }
 
     .chart-card {
-      padding: 22px 24px 26px;
+      padding: 20px 22px 24px;
       display: grid;
       gap: 18px;
     }
 
-    .chart-toolbar {
+    .toolbar {
       display: flex;
       flex-wrap: wrap;
       justify-content: space-between;
@@ -179,138 +147,211 @@
       gap: 12px;
     }
 
-    .range-group,
-    .mode-group {
-      display: flex;
+    .ranges {
+      display: inline-flex;
       flex-wrap: wrap;
-      gap: 8px;
-      align-items: center;
-    }
-
-    .mode-group {
+      gap: 4px;
       padding: 4px;
       border-radius: 999px;
-      background: rgba(20, 7, 31, 0.36);
-      border: 1px solid var(--border);
     }
 
-    .mode-group button {
+    .range-btn {
+      appearance: none;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 5px 11px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: color 0.2s ease, background 0.2s ease, border-color 0.2s ease, transform 0.25s var(--ease-spring);
+    }
+
+    .range-btn:hover {
+      color: var(--text);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .range-btn.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.22);
+      border-color: rgba(255, 255, 255, 0.55);
+      box-shadow:
+        inset 0 1px 1px rgba(255, 255, 255, 0.8),
+        0 4px 14px rgba(0, 0, 0, 0.2);
+    }
+
+    .segmented {
+      position: relative;
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      padding: 4px;
+      border-radius: 999px;
+      min-width: 280px;
+    }
+
+    .segmented-thumb {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 4px;
+      width: calc(50% - 4px);
+      border-radius: 999px;
+      background: linear-gradient(
+        160deg,
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.14) 100%
+      );
+      border: 1px solid rgba(255, 255, 255, 0.65);
+      box-shadow:
+        0 6px 18px rgba(0, 0, 0, 0.26),
+        inset 0 1.5px 1px rgba(255, 255, 255, 0.9),
+        inset 0 -1px 2px rgba(255, 255, 255, 0.25);
+      transform: translateX(0%);
+      transition: transform 0.46s var(--ease-spring);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .segmented[data-mode="total"] .segmented-thumb {
+      transform: translateX(100%);
+    }
+
+    .seg-btn {
+      position: relative;
+      z-index: 1;
+      appearance: none;
       border: none;
       background: transparent;
+      color: var(--muted);
+      font: inherit;
+      font-size: 0.82rem;
+      font-weight: 550;
       padding: 8px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: color 0.25s ease;
     }
 
-    .mode-group button.active {
-      background: linear-gradient(135deg, rgba(87, 242, 255, 0.42), rgba(255, 92, 168, 0.48));
+    .seg-btn.active {
+      color: #ffffff;
     }
 
-    .canvas-wrap {
+    .chart-wrap {
       position: relative;
-      height: 390px;
+      height: 360px;
       width: 100%;
     }
 
     .table-card {
-      padding: 20px 24px;
+      padding: 10px 18px 14px;
       overflow-x: auto;
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
     }
 
-    th,
-    td {
+    th, td {
+      padding: 12px 14px;
       text-align: left;
-      padding: 10px 12px;
       border-bottom: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     th {
+      font-size: 0.76rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
       color: var(--muted);
       font-weight: 600;
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    .empty-msg {
+      text-align: center;
+      color: var(--muted);
+      padding: 20px 12px;
+    }
+
+    @media (max-width: 720px) {
+      .kpis {
+        grid-template-columns: 1fr;
+      }
+      .segmented {
+        width: 100%;
+      }
     }
   </style>
 </head>
 <body>
   <main class="app">
-    <section class="glass header">
-      <div class="title-group">
-        <h1>GTA 6 Playtime Tracker</h1>
-        <p>PSN Account: <strong>wellwellwell_guy</strong> · Quelle: <code>data.json</code></p>
-      </div>
-      <div class="actions">
-        <button id="reloadBtn" type="button">Neu laden</button>
-        <button id="checkNowBtn" class="btn-primary" type="button">Check Now</button>
-      </div>
-    </section>
-
-    <section id="statusBar" class="status-bar" role="status">
-      <span id="statusText">Lade data.json …</span>
-      <span id="statusMeta"></span>
-    </section>
+    <header class="hero">
+      <h1>GTA 6 Playtime</h1>
+      <p>wellwellwell_guy</p>
+    </header>
 
     <section class="kpis">
-      <article class="glass kpi">
+      <div class="liquid kpi">
         <div class="kpi-label">Gesamtspielzeit</div>
         <div id="kpiTotal" class="kpi-value">—</div>
-        <div id="kpiTotalSub" class="kpi-sub">aus data.json</div>
-      </article>
-      <article class="glass kpi">
-        <div class="kpi-label">Heute / Letzter Tag</div>
-        <div id="kpiToday" class="kpi-value">—</div>
-        <div id="kpiTodaySub" class="kpi-sub">tägliche Spielzeit</div>
-      </article>
-      <article class="glass kpi">
+        <div id="kpiTotalSub" class="kpi-sub">—</div>
+      </div>
+      <div class="liquid kpi">
         <div class="kpi-label">Summe im Zeitraum</div>
-        <div id="kpiRangeSum" class="kpi-value">—</div>
-        <div id="kpiRangeSub" class="kpi-sub">All-Time</div>
-      </article>
-      <article class="glass kpi">
-        <div class="kpi-label">Ø pro Tag im Zeitraum</div>
+        <div id="kpiSum" class="kpi-value">—</div>
+        <div id="kpiSumSub" class="kpi-sub">All-Time</div>
+      </div>
+      <div class="liquid kpi">
+        <div class="kpi-label">Schnitt / Tag</div>
         <div id="kpiAvg" class="kpi-value">—</div>
-        <div id="kpiAvgSub" class="kpi-sub">0 Einträge</div>
-      </article>
+        <div id="kpiAvgSub" class="kpi-sub">0 Tage</div>
+      </div>
     </section>
 
-    <section class="glass chart-card">
-      <div class="chart-toolbar">
-        <div id="rangeGroup" class="range-group" aria-label="Zeitraum auswählen">
-          <button type="button" data-range="3d">3 Tage</button>
-          <button type="button" data-range="5d">5 Tage</button>
-          <button type="button" data-range="week">Diese Woche</button>
-          <button type="button" data-range="7d">7 Tage</button>
-          <button type="button" data-range="14d">14 Tage</button>
-          <button type="button" data-range="30d">30 Tage</button>
-          <button type="button" data-range="all" class="active">All-Time</button>
+    <section class="liquid card chart-card">
+      <div class="toolbar">
+        <div id="rangeGroup" class="liquid ranges" role="group" aria-label="Zeitraum">
+          <button type="button" class="range-btn" data-range="3d">3T</button>
+          <button type="button" class="range-btn" data-range="5d">5T</button>
+          <button type="button" class="range-btn" data-range="week">Woche</button>
+          <button type="button" class="range-btn" data-range="7d">7T</button>
+          <button type="button" class="range-btn" data-range="14d">14T</button>
+          <button type="button" class="range-btn" data-range="30d">30T</button>
+          <button type="button" class="range-btn active" data-range="all">Alle</button>
         </div>
 
-        <div id="modeGroup" class="mode-group" aria-label="Ansicht umschalten">
-          <button type="button" data-mode="daily" class="active">Tägliche Spielzeit</button>
-          <button type="button" data-mode="total">Gesamtspielzeit</button>
+        <div id="modeGroup" class="liquid segmented" data-mode="daily" role="group" aria-label="Ansicht">
+          <span class="segmented-thumb" aria-hidden="true"></span>
+          <button type="button" class="seg-btn active" data-mode="daily">Täglich</button>
+          <button type="button" class="seg-btn" data-mode="total">Gesamt</button>
         </div>
       </div>
 
-      <div class="canvas-wrap">
+      <div class="chart-wrap">
         <canvas id="playtimeChart"></canvas>
       </div>
     </section>
 
-    <section class="glass table-card">
+    <section class="liquid card table-card">
       <table>
         <thead>
           <tr>
             <th>Datum</th>
-            <th>Täglich (h)</th>
-            <th>Gesamt (h)</th>
-            <th>Quelle</th>
+            <th>Täglich</th>
+            <th>Gesamt</th>
           </tr>
         </thead>
         <tbody id="historyBody">
           <tr>
-            <td colspan="4">Keine Daten geladen.</td>
+            <td colspan="3" class="empty-msg">Lade data.json…</td>
           </tr>
         </tbody>
       </table>
@@ -318,10 +359,6 @@
   </main>
 
   <script>
-    const REPO_OWNER = "wellwellwellguy";
-    const REPO_NAME = "psn-playtime-tracker";
-    const WORKFLOW_FILE = "check.yml";
-
     const state = {
       entries: [],
       range: "all",
@@ -329,140 +366,135 @@
       chart: null,
     };
 
-    function setStatus(type, text, meta = "") {
-      const bar = document.getElementById("statusBar");
-      bar.className = `status-bar ${type}`;
-      document.getElementById("statusText").textContent = text;
-      document.getElementById("statusMeta").textContent = meta;
+    function parseIsoDate(dateStr) {
+      const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(dateStr).trim());
+      if (!match) return null;
+      return {
+        iso: `${match[1]}-${match[2]}-${match[3]}`,
+        display: `${match[3]}-${match[2]}-${match[1]}`,
+        dateObj: new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3])),
+      };
     }
 
-    function normalizeEntries(raw) {
-      if (!Array.isArray(raw)) {
-        throw new Error("data.json muss ein JSON-Array sein.");
-      }
+    function toIsoLocal(dateObj) {
+      const y = dateObj.getFullYear();
+      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
+      const d = String(dateObj.getDate()).padStart(2, "0");
+      return `${y}-${m}-${d}`;
+    }
 
-      const sorted = [...raw]
-        .filter((item) => item && typeof item.date === "string")
-        .sort((a, b) => a.date.localeCompare(b.date));
+    function readJsonEntries(raw) {
+      if (!Array.isArray(raw)) return [];
+
+      const normalized = raw
+        .map((item) => {
+          const parsed = item && typeof item.date === "string" ? parseIsoDate(item.date) : null;
+          if (!parsed) return null;
+          return {
+            iso: parsed.iso,
+            displayDate: parsed.display,
+            dateObj: parsed.dateObj,
+            rawHours: typeof item.hours === "number" && Number.isFinite(item.hours) ? item.hours : null,
+            rawTotal: typeof item.totalHours === "number" && Number.isFinite(item.totalHours) ? item.totalHours : null,
+          };
+        })
+        .filter(Boolean)
+        .sort((a, b) => a.iso.localeCompare(b.iso));
 
       let prevTotal = null;
-      return sorted.map((item) => {
-        const totalHours =
-          typeof item.totalHours === "number" && Number.isFinite(item.totalHours)
-            ? Number(item.totalHours.toFixed(2))
-            : null;
-
-        let hours;
-        if (typeof item.hours === "number" && Number.isFinite(item.hours)) {
-          hours = Number(item.hours.toFixed(2));
-        } else if (totalHours !== null && prevTotal !== null) {
-          hours = Math.max(0, Number((totalHours - prevTotal).toFixed(2)));
-        } else {
-          hours = 0;
-        }
-
-        if (totalHours !== null) {
-          prevTotal = totalHours;
-        }
-
+      return normalized.map((entry) => {
+        const totalHours = entry.rawTotal !== null ? Math.round(entry.rawTotal) : (prevTotal ?? 0);
+        const hours =
+          entry.rawHours !== null
+            ? Math.round(entry.rawHours)
+            : prevTotal !== null
+              ? Math.max(0, Math.round(totalHours - prevTotal))
+              : 0;
+        prevTotal = totalHours;
         return {
-          date: item.date,
+          iso: entry.iso,
+          displayDate: entry.displayDate,
+          dateObj: entry.dateObj,
           hours,
-          totalHours: totalHours ?? 0,
-          source: item.source || "data.json",
+          totalHours,
         };
       });
     }
 
-    function getStartOfCurrentWeekISO() {
-      const now = new Date();
-      const day = now.getDay();
-      const diffToMonday = day === 0 ? -6 : 1 - day;
-      const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMonday);
-      const y = monday.getFullYear();
-      const m = String(monday.getMonth() + 1).padStart(2, "0");
-      const d = String(monday.getDate()).padStart(2, "0");
-      return `${y}-${m}-${d}`;
-    }
-
-    function filterByRange(entries, range) {
-      if (!entries.length) return [];
-      if (range === "all") return entries;
+    function filterEntries(entries, range) {
+      if (!entries.length || range === "all") return entries;
 
       if (range === "week") {
-        const monday = getStartOfCurrentWeekISO();
-        return entries.filter((e) => e.date >= monday);
+        const now = new Date();
+        const day = now.getDay();
+        const monday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - (day === 0 ? 6 : day - 1));
+        const mondayIso = toIsoLocal(monday);
+        return entries.filter((e) => e.iso >= mondayIso);
       }
 
       const daysMap = { "3d": 3, "5d": 5, "7d": 7, "14d": 14, "30d": 30 };
       const days = daysMap[range] || entries.length;
-      const latestDate = new Date(`${entries[entries.length - 1].date}T00:00:00`);
-      const cutoff = new Date(latestDate);
-      cutoff.setDate(cutoff.getDate() - (days - 1));
-      const y = cutoff.getFullYear();
-      const m = String(cutoff.getMonth() + 1).padStart(2, "0");
-      const d = String(cutoff.getDate()).padStart(2, "0");
-      const cutoffStr = `${y}-${m}-${d}`;
-      return entries.filter((e) => e.date >= cutoffStr);
+      const latest = entries[entries.length - 1].dateObj;
+      const cutoff = new Date(latest.getFullYear(), latest.getMonth(), latest.getDate() - (days - 1));
+      const cutoffIso = toIsoLocal(cutoff);
+      return entries.filter((e) => e.iso >= cutoffIso);
     }
 
-    function renderAll() {
-      const filtered = filterByRange(state.entries, state.range);
+    function render() {
+      const filtered = filterEntries(state.entries, state.range);
       const latest = state.entries[state.entries.length - 1];
-      const rangeSum = filtered.reduce((acc, e) => acc + e.hours, 0);
-      const avg = filtered.length ? rangeSum / filtered.length : 0;
+      const sum = filtered.reduce((acc, e) => acc + Math.round(e.hours), 0);
+      const avg = filtered.length ? Math.round(sum / filtered.length) : 0;
 
-      document.getElementById("kpiTotal").textContent = latest ? `${latest.totalHours.toFixed(1)} h` : "—";
-      document.getElementById("kpiTotalSub").textContent = latest ? `Stand ${latest.date}` : "keine Daten";
-      document.getElementById("kpiToday").textContent = latest ? `${latest.hours.toFixed(1)} h` : "—";
-      document.getElementById("kpiTodaySub").textContent = latest ? `${latest.date} · ${latest.source}` : "keine Daten";
-      document.getElementById("kpiRangeSum").textContent = `${rangeSum.toFixed(1)} h`;
-      document.getElementById("kpiRangeSub").textContent = document.querySelector(`#rangeGroup button[data-range="${state.range}"]`).textContent;
-      document.getElementById("kpiAvg").textContent = `${avg.toFixed(2)} h`;
-      document.getElementById("kpiAvgSub").textContent = `${filtered.length} Einträge`;
+      document.getElementById("kpiTotal").textContent = latest ? `${Math.round(latest.totalHours)} h` : "—";
+      document.getElementById("kpiTotalSub").textContent = latest ? latest.displayDate : "—";
+
+      document.getElementById("kpiSum").textContent = `${sum} h`;
+      document.getElementById("kpiSumSub").textContent =
+        document.querySelector(`#rangeGroup .range-btn[data-range="${state.range}"]`).textContent;
+
+      document.getElementById("kpiAvg").textContent = `${avg} h`;
+      document.getElementById("kpiAvgSub").textContent = `${filtered.length} Tage`;
 
       const tbody = document.getElementById("historyBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="4">Keine Einträge im gewählten Zeitraum.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="3" class="empty-msg">Keine Einträge</td></tr>`;
       } else {
         tbody.innerHTML = [...filtered]
           .reverse()
           .map(
             (e) => `
               <tr>
-                <td>${e.date}</td>
-                <td>${e.hours.toFixed(2)} h</td>
-                <td>${e.totalHours.toFixed(2)} h</td>
-                <td>${e.source}</td>
+                <td>${e.displayDate}</td>
+                <td>${Math.round(e.hours)} h</td>
+                <td>${Math.round(e.totalHours)} h</td>
               </tr>
             `
           )
           .join("");
       }
 
-      const labels = filtered.map((e) => e.date);
-      const values = filtered.map((e) => (state.mode === "total" ? e.totalHours : e.hours));
       const isTotal = state.mode === "total";
-
       const ctx = document.getElementById("playtimeChart").getContext("2d");
-      if (state.chart) {
-        state.chart.destroy();
-      }
+      if (state.chart) state.chart.destroy();
 
       state.chart = new Chart(ctx, {
         type: isTotal ? "line" : "bar",
         data: {
-          labels,
+          labels: filtered.map((e) => e.displayDate),
           datasets: [
             {
               label: isTotal ? "Gesamtspielzeit (h)" : "Tägliche Spielzeit (h)",
-              data: values,
-              borderColor: "#57f2ff",
-              backgroundColor: isTotal ? "rgba(87, 242, 255, 0.22)" : "rgba(255, 92, 168, 0.72)",
-              borderWidth: isTotal ? 3 : 1.5,
-              borderRadius: isTotal ? 0 : 10,
+              data: filtered.map((e) => (isTotal ? Math.round(e.totalHours) : Math.round(e.hours))),
+              borderColor: "#ffffff",
+              backgroundColor: isTotal ? "rgba(255, 255, 255, 0.22)" : "rgba(255, 255, 255, 0.62)",
+              borderWidth: isTotal ? 2.5 : 1,
+              borderRadius: 0,
+              borderSkipped: false,
               fill: isTotal,
               tension: 0.32,
+              pointRadius: isTotal ? 3 : 0,
+              pointBackgroundColor: "#ffffff",
             },
           ],
         },
@@ -470,18 +502,19 @@
           responsive: true,
           maintainAspectRatio: false,
           plugins: {
-            legend: {
-              labels: { color: "#fff7fb" },
-            },
+            legend: { display: false },
           },
           scales: {
             x: {
-              ticks: { color: "rgba(255, 247, 251, 0.85)" },
+              ticks: { color: "rgba(255, 255, 255, 0.82)" },
               grid: { color: "rgba(255, 255, 255, 0.1)" },
             },
             y: {
               beginAtZero: true,
-              ticks: { color: "rgba(255, 247, 251, 0.85)" },
+              ticks: {
+                color: "rgba(255, 255, 255, 0.82)",
+                precision: 0,
+              },
               grid: { color: "rgba(255, 255, 255, 0.12)" },
             },
           },
@@ -489,67 +522,39 @@
       });
     }
 
-    async function loadDataJson() {
-      const url = `./data.json?t=${Date.now()}`;
-      setStatus("", "Lade data.json …", url);
-
+    async function loadData() {
       try {
-        const res = await fetch(url, { cache: "no-store" });
-        const rawText = await res.text();
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status} beim Laden von data.json`);
-        }
-
-        let parsed;
-        try {
-          parsed = JSON.parse(rawText);
-        } catch {
-          throw new Error("data.json enthält kein gültiges JSON.");
-        }
-
-        state.entries = normalizeEntries(parsed);
-        renderAll();
-
-        if (!state.entries.length) {
-          setStatus("err", "data.json ist leer — noch keine Einträge vorhanden.", `${state.entries.length} Einträge`);
-        } else {
-          setStatus("ok", "Live-Daten aus data.json geladen.", `${state.entries.length} Einträge · Cache-Busted`);
-        }
+        const res = await fetch(`./data.json?t=${Date.now()}`, { cache: "no-store" });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const raw = await res.json();
+        state.entries = readJsonEntries(raw);
       } catch (err) {
+        console.error(err);
         state.entries = [];
-        renderAll();
-        setStatus("err", `Fehler: ${err.message}`, "Kein Fallback aktiv");
       }
+      render();
     }
 
-    document.querySelectorAll("#rangeGroup button").forEach((btn) => {
+    document.querySelectorAll("#rangeGroup .range-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#rangeGroup button").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll("#rangeGroup .range-btn").forEach((b) => b.classList.remove("active"));
         btn.classList.add("active");
         state.range = btn.dataset.range;
-        renderAll();
+        render();
       });
     });
 
-    document.querySelectorAll("#modeGroup button").forEach((btn) => {
+    document.querySelectorAll("#modeGroup .seg-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
-        document.querySelectorAll("#modeGroup button").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        state.mode = btn.dataset.mode;
-        renderAll();
+        const mode = btn.dataset.mode;
+        state.mode = mode;
+        document.getElementById("modeGroup").dataset.mode = mode;
+        document.querySelectorAll("#modeGroup .seg-btn").forEach((b) => b.classList.toggle("active", b === btn));
+        render();
       });
     });
 
-    document.getElementById("reloadBtn").addEventListener("click", loadDataJson);
-
-    document.getElementById("checkNowBtn").addEventListener("click", async () => {
-      const actionsUrl = `https://github.com/${REPO_OWNER}/${REPO_NAME}/actions/workflows/${WORKFLOW_FILE}`;
-      window.open(actionsUrl, "_blank", "noopener,noreferrer");
-      setStatus("", "GitHub Actions geöffnet — nach dem Lauf wird data.json neu geladen.", "Warte 5s auf Refresh…");
-      setTimeout(loadDataJson, 5000);
-    });
-
-    loadDataJson();
+    loadData();
   </script>
 </body>
 </html>
