@@ -1,6 +1,6 @@
 const fs = require("fs");
 const {
-  exchangeNpssoForAccessCode,
+  exchangeNpssoForCode,
   exchangeAccessCodeForAuthTokens,
   getUserPlayedGames,
   getUserTitles,
@@ -27,51 +27,30 @@ function matchesGta6(name = "") {
   const npsso = process.env.PSN_NPSSO;
   if (!npsso) throw new Error("PSN_NPSSO Secret fehlt!");
 
-  const accessCode = await exchangeNpssoForAccessCode(npsso);
+  const accessCode = await exchangeNpssoForCode(npsso);
   const tokens = await exchangeAccessCodeForAuthTokens(accessCode);
   const authorization = { accessToken: tokens.accessToken };
 
-  const accountId = "me";
-
-  let matchedGame = null;
   let totalHours = null;
 
   try {
-    const played = await getUserPlayedGames(authorization, accountId, { limit: 200 });
-    const titles = played?.titles || [];
-    console.log(
-      "Played games sample:",
-      titles.slice(0, 15).map((t) => ({ name: t.name, playDuration: t.playDuration }))
-    );
-
-    matchedGame = titles.find((t) => matchesGta6(t.name));
-    if (matchedGame?.playDuration) {
-      totalHours = Number(isoDurationToHours(matchedGame.playDuration).toFixed(2));
+    const played = await getUserPlayedGames(authorization, "me", { limit: 200 });
+    const match = (played?.titles || []).find((t) => matchesGta6(t.name));
+    if (match?.playDuration) {
+      totalHours = Number(isoDurationToHours(match.playDuration).toFixed(2));
     }
-  } catch (err) {
-    console.warn("getUserPlayedGames fehlgeschlagen, Fallback auf getUserTitles:", err.message);
-  }
+  } catch {}
 
   if (totalHours === null) {
-    const { trophyTitles = [] } = await getUserTitles(authorization, accountId);
-    console.log(
-      "Trophy titles sample:",
-      trophyTitles.slice(0, 15).map((t) => ({
-        name: t.trophyTitleName,
-        playDuration: t.playDuration,
-      }))
-    );
-
-    const trophyMatch = trophyTitles.find((t) => matchesGta6(t.trophyTitleName));
-    if (trophyMatch?.playDuration) {
-      matchedGame = trophyMatch;
-      totalHours = Number(isoDurationToHours(trophyMatch.playDuration).toFixed(2));
+    const { trophyTitles = [] } = await getUserTitles(authorization, "me");
+    const match = trophyTitles.find((t) => matchesGta6(t.trophyTitleName));
+    if (match?.playDuration) {
+      totalHours = Number(isoDurationToHours(match.playDuration).toFixed(2));
     }
   }
 
   if (totalHours === null) {
-    console.error("Kein GTA-6-Match mit playDuration gefunden. data.json wird NICHT mit 0 überschrieben.");
-    process.exit(1);
+    throw new Error("GTA 6 nicht gefunden.");
   }
 
   const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Vienna" });
@@ -82,18 +61,16 @@ function matchesGta6(name = "") {
     if (Array.isArray(parsed)) data = parsed;
   }
 
-  const prevEntries = data.filter(
-    (d) => d.date !== today && typeof d.totalHours === "number" && d.totalHours > 0
-  );
-  const lastTotal = prevEntries.length > 0 ? prevEntries[prevEntries.length - 1].totalHours : totalHours;
-  const dailyHours = prevEntries.length > 0 ? Math.max(0, Number((totalHours - lastTotal).toFixed(2))) : 0;
+  data.sort((a, b) => a.date.localeCompare(b.date));
 
-  const entry = {
-    date: today,
-    hours: dailyHours,
-    totalHours,
-    source: "API",
-  };
+  const previousEntries = data.filter((d) => d.date < today && typeof d.totalHours === "number");
+  const previousTotal =
+    previousEntries.length > 0
+      ? previousEntries[previousEntries.length - 1].totalHours
+      : totalHours;
+
+  const hours = Math.max(0, Number((totalHours - previousTotal).toFixed(2)));
+  const entry = { date: today, hours, totalHours, source: "API" };
 
   const idx = data.findIndex((d) => d.date === today);
   if (idx >= 0) data[idx] = entry;
@@ -101,5 +78,4 @@ function matchesGta6(name = "") {
 
   data.sort((a, b) => a.date.localeCompare(b.date));
   fs.writeFileSync("data.json", JSON.stringify(data, null, 2));
-  console.log("Gespeichert:", entry, "Matched:", matchedGame?.name || matchedGame?.trophyTitleName);
 })();
