@@ -1,26 +1,26 @@
 [
   {
     "date": "2026-12-17",
-    "hours": 1,
-    "totalHours": 200,
+    "hours": 0,
+    "totalHours": 0,
     "source": "API"
   },
   {
     "date": "2026-12-18",
-    "hours": 1,
-    "totalHours": 201,
+    "hours": 0,
+    "totalHours": 0,
     "source": "API"
   },
   {
     "date": "2026-12-19",
-    "hours": 1,
-    "totalHours": 202,
+    "hours": 0,
+    "totalHours": 0,
     "source": "API"
   },
   {
     "date": "2026-12-20",
-    "hours": 28.17,
-    "totalHours": 230.17,
+    "hours": 0,
+    "totalHours": 0,
     "source": "API"
   }
 ]
