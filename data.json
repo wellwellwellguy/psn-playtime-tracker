@@ -183,12 +183,13 @@
     "date": "2026-12-19",
     "hours": 13,
     "totalHours": 230,
-    "source": "Commit"
+    "source": "API"
   },
   {
     "date": "2026-12-20",
     "hours": 12,
     "totalHours": 242,
+    "pcHours": 10,
     "source": "API"
   }
 ]
