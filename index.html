@@ -84,6 +84,18 @@
       padding: 18px 20px;
     }
 
+    .kpi-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .kpi-split-item:first-child {
+      padding-right: 12px;
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+    }
+
     .kpi-label {
       font-size: 0.76rem;
       text-transform: uppercase;
@@ -319,11 +331,20 @@
         <div id="kpiTotal" class="kpi-value">—</div>
         <div id="kpiTotalSub" class="kpi-sub">—</div>
       </div>
-      <div class="liquid kpi" data-lg-radius="24" data-lg-bezel="34" data-lg-scale="44">
-        <div class="kpi-label">Playtime in time-section</div>
-        <div id="kpiSum" class="kpi-value">—</div>
-        <div id="kpiSumSub" class="kpi-sub">All-time</div>
+
+      <div class="liquid kpi kpi-split" data-lg-radius="24" data-lg-bezel="34" data-lg-scale="44">
+        <div class="kpi-split-item">
+          <div class="kpi-label">Playtime on PC</div>
+          <div id="kpiPcSum" class="kpi-value">—</div>
+          <div id="kpiPcSumSub" class="kpi-sub">All-time</div>
+        </div>
+        <div class="kpi-split-item">
+          <div class="kpi-label">Playtime on PS5</div>
+          <div id="kpiPs5Sum" class="kpi-value">—</div>
+          <div id="kpiPs5SumSub" class="kpi-sub">All-time</div>
+        </div>
       </div>
+
       <div class="liquid kpi" data-lg-radius="24" data-lg-bezel="34" data-lg-scale="44">
         <div class="kpi-label">Avg. playtime per Day</div>
         <div id="kpiAvg" class="kpi-value">—</div>
@@ -681,8 +702,11 @@
       document.getElementById("kpiTotal").textContent = latest ? `${latestCombinedTotal} h` : "—";
       document.getElementById("kpiTotalSub").textContent = latest ? latest.displayDate : "—";
 
-      document.getElementById("kpiSum").textContent = `${sum} h`;
-      document.getElementById("kpiSumSub").textContent = rangeLabel;
+      document.getElementById("kpiPcSum").textContent = `${pcSum} h`;
+      document.getElementById("kpiPcSumSub").textContent = rangeLabel;
+
+      document.getElementById("kpiPs5Sum").textContent = `${ps5Sum} h`;
+      document.getElementById("kpiPs5SumSub").textContent = rangeLabel;
 
       document.getElementById("kpiAvg").textContent = `${avg} h`;
       document.getElementById("kpiAvgSub").textContent = rangeLabel;
@@ -722,7 +746,7 @@
           labels: filtered.map((e) => e.displayDate),
           datasets: [
             {
-              label: "PlayStation 5",
+              label: "PlayStation® 5",
               data: ps5Series,
               borderColor: "#b688ff",
               backgroundColor: isTotal ? "rgba(182, 136, 255, 0.24)" : "rgba(182, 136, 255, 0.88)",
@@ -752,8 +776,23 @@
         options: {
           responsive: true,
           maintainAspectRatio: false,
+          interaction: {
+            mode: "index",
+            intersect: false,
+          },
           plugins: {
             legend: { display: false },
+            tooltip: {
+              callbacks: {
+                title(items) {
+                  return items.length ? items[0].label : "";
+                },
+                label(item) {
+                  const val = Math.floor(item.parsed.y ?? 0);
+                  return `${item.dataset.label}: ${val} h`;
+                },
+              },
+            },
           },
           scales: {
             x: {
