@@ -9,6 +9,8 @@
     :root {
       --text: #ffffff;
       --muted: rgba(255, 255, 255, 0.78);
+      --ps5-purple: #9b5cff;
+      --pc-vice-blue: #00e5ff;
       --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
     }
 
@@ -103,7 +105,7 @@
     }
 
     .chart-card {
-      padding: 20px 22px 24px;
+      padding: 20px 22px 22px;
       display: grid;
       gap: 18px;
     }
@@ -207,6 +209,54 @@
       width: 100%;
     }
 
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 20px;
+      padding-top: 2px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .legend-swatch {
+      width: 14px;
+      height: 14px;
+      border-radius: 3px;
+      flex: 0 0 auto;
+    }
+
+    .legend-swatch.ps5 {
+      background: var(--ps5-purple);
+      box-shadow: 0 0 12px rgba(155, 92, 255, 0.55);
+    }
+
+    .legend-swatch.pc {
+      background: var(--pc-vice-blue);
+      box-shadow: 0 0 12px rgba(0, 229, 255, 0.55);
+    }
+
+    .r-mark {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.05em;
+      height: 1.05em;
+      border-radius: 999px;
+      border: 1px solid currentColor;
+      font-size: 0.72em;
+      font-weight: 700;
+      line-height: 1;
+      vertical-align: 0.12em;
+      margin-left: 2px;
+    }
+
     .table-card {
       padding: 10px 18px 14px;
       overflow-x: auto;
@@ -302,6 +352,17 @@
 
       <div class="chart-wrap">
         <canvas id="playtimeChart"></canvas>
+      </div>
+
+      <div class="legend" aria-label="Legend">
+        <span class="legend-item">
+          <span class="legend-swatch ps5" aria-hidden="true"></span>
+          <span>PlayStation 5 <span class="r-mark" aria-label="R">R</span></span>
+        </span>
+        <span class="legend-item">
+          <span class="legend-swatch pc" aria-hidden="true"></span>
+          <span>PC</span>
+        </span>
       </div>
     </section>
 
@@ -536,33 +597,50 @@
         .map((item) => {
           const parsed = item && typeof item.date === "string" ? parseIsoDate(item.date) : null;
           if (!parsed) return null;
+          const rawPc =
+            typeof item.pcHours === "number" && Number.isFinite(item.pcHours)
+              ? item.pcHours
+              : typeof item.pcPlaytime === "number" && Number.isFinite(item.pcPlaytime)
+                ? item.pcPlaytime
+                : typeof item.pc === "number" && Number.isFinite(item.pc)
+                  ? item.pc
+                  : 0;
           return {
             iso: parsed.iso,
             displayDate: parsed.display,
             dateObj: parsed.dateObj,
             rawHours: typeof item.hours === "number" && Number.isFinite(item.hours) ? item.hours : null,
             rawTotal: typeof item.totalHours === "number" && Number.isFinite(item.totalHours) ? item.totalHours : null,
+            rawPc: Math.max(0, rawPc),
           };
         })
         .filter(Boolean)
         .sort((a, b) => a.iso.localeCompare(b.iso));
 
       let prevTotal = null;
+      let prevPc = null;
       return normalized.map((entry) => {
-        const totalHours = entry.rawTotal !== null ? Math.round(entry.rawTotal) : (prevTotal ?? 0);
+        const totalHours = entry.rawTotal !== null ? Math.floor(entry.rawTotal) : (prevTotal ?? 0);
         const hours =
           entry.rawHours !== null
-            ? Math.round(entry.rawHours)
+            ? Math.floor(entry.rawHours)
             : prevTotal !== null
-              ? Math.max(0, Math.round(totalHours - prevTotal))
+              ? Math.max(0, Math.floor(totalHours - prevTotal))
               : 0;
+        const pcTotalHours = Math.floor(entry.rawPc);
+        const pcDailyHours = prevPc !== null ? Math.max(0, Math.floor(pcTotalHours - prevPc)) : pcTotalHours;
+
         prevTotal = totalHours;
+        prevPc = pcTotalHours;
+
         return {
           iso: entry.iso,
           displayDate: entry.displayDate,
           dateObj: entry.dateObj,
           hours,
           totalHours,
+          pcDailyHours,
+          pcTotalHours,
         };
       });
     }
@@ -589,11 +667,17 @@
     function render() {
       const filtered = filterEntries(state.entries, state.range);
       const latest = state.entries[state.entries.length - 1];
-      const sum = filtered.reduce((acc, e) => acc + Math.round(e.hours), 0);
-      const avg = filtered.length ? Math.round(sum / filtered.length) : 0;
+      const ps5Sum = filtered.reduce((acc, e) => acc + Math.floor(e.hours), 0);
+      const pcSum = filtered.reduce((acc, e) => acc + Math.floor(e.pcDailyHours), 0);
+      const sum = ps5Sum + pcSum;
+      const avg = filtered.length ? Math.floor(sum / filtered.length) : 0;
       const rangeLabel = RANGE_LABELS[state.range] || "All-time";
 
-      document.getElementById("kpiTotal").textContent = latest ? `${Math.round(latest.totalHours)} h` : "—";
+      const latestCombinedTotal = latest
+        ? Math.floor(latest.totalHours) + Math.floor(latest.pcTotalHours)
+        : 0;
+
+      document.getElementById("kpiTotal").textContent = latest ? `${latestCombinedTotal} h` : "—";
       document.getElementById("kpiTotalSub").textContent = latest ? latest.displayDate : "—";
 
       document.getElementById("kpiSum").textContent = `${sum} h`;
@@ -612,8 +696,8 @@
             (e) => `
               <tr>
                 <td>${e.displayDate}</td>
-                <td>${Math.round(e.hours)} h</td>
-                <td>${Math.round(e.totalHours)} h</td>
+                <td>${Math.floor(e.hours) + Math.floor(e.pcDailyHours)} h</td>
+                <td>${Math.floor(e.totalHours) + Math.floor(e.pcTotalHours)} h</td>
               </tr>
             `
           )
@@ -624,23 +708,39 @@
       const ctx = document.getElementById("playtimeChart").getContext("2d");
       if (state.chart) state.chart.destroy();
 
+      const ps5Series = filtered.map((e) => (isTotal ? Math.floor(e.totalHours) : Math.floor(e.hours)));
+      const pcSeries = filtered.map((e) => (isTotal ? Math.floor(e.pcTotalHours) : Math.floor(e.pcDailyHours)));
+
       state.chart = new Chart(ctx, {
         type: isTotal ? "line" : "bar",
         data: {
           labels: filtered.map((e) => e.displayDate),
           datasets: [
             {
-              label: isTotal ? "Total playtime" : "Daily playtime",
-              data: filtered.map((e) => (isTotal ? Math.round(e.totalHours) : Math.round(e.hours))),
-              borderColor: "#ffffff",
-              backgroundColor: isTotal ? "rgba(255, 255, 255, 0.22)" : "rgba(255, 255, 255, 0.62)",
+              label: "PlayStation 5",
+              data: ps5Series,
+              borderColor: "#9b5cff",
+              backgroundColor: isTotal ? "rgba(155, 92, 255, 0.22)" : "rgba(155, 92, 255, 0.85)",
               borderWidth: isTotal ? 2.5 : 1,
               borderRadius: 0,
               borderSkipped: false,
               fill: isTotal,
               tension: 0.32,
               pointRadius: isTotal ? 3 : 0,
-              pointBackgroundColor: "#ffffff",
+              pointBackgroundColor: "#9b5cff",
+            },
+            {
+              label: "PC",
+              data: pcSeries,
+              borderColor: "#00e5ff",
+              backgroundColor: isTotal ? "rgba(0, 229, 255, 0.2)" : "rgba(0, 229, 255, 0.82)",
+              borderWidth: isTotal ? 2.5 : 1,
+              borderRadius: 0,
+              borderSkipped: false,
+              fill: isTotal,
+              tension: 0.32,
+              pointRadius: isTotal ? 3 : 0,
+              pointBackgroundColor: "#00e5ff",
             },
           ],
         },
