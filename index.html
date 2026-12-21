@@ -329,6 +329,7 @@
       <div class="liquid kpi" data-lg-radius="24" data-lg-bezel="34" data-lg-scale="44">
         <div class="kpi-label">Total playtime</div>
         <div id="kpiTotal" class="kpi-value">—</div>
+        <div id="kpiTotalSub" class="kpi-sub">—</div>
       </div>
 
       <div class="liquid kpi kpi-split" data-lg-radius="24" data-lg-bezel="34" data-lg-scale="44">
@@ -699,7 +700,8 @@
         : 0;
 
       document.getElementById("kpiTotal").textContent = latest ? `${latestCombinedTotal} h` : "—";
-      document.getElementById("kpiTotalSub").textContent = latest ? latest.displayDate : "—";
+      const totalSub = document.getElementById("kpiTotalSub");
+      if (totalSub) totalSub.textContent = latest ? latest.displayDate : "—";
 
       document.getElementById("kpiPcSum").textContent = `${pcSum} h`;
       document.getElementById("kpiPcSumSub").textContent = rangeLabel;
