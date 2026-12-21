@@ -78,7 +78,19 @@ function getYesterdayVienna() {
       : totalHours;
 
   const hours = Math.max(0, Math.floor(totalHours - previousTotal));
-  const entry = { date: targetDate, hours, totalHours, source: "API" };
+  const existing = data.find((d) => d.date === targetDate);
+  const preservedPcHours =
+    existing && typeof existing.pcHours === "number" && Number.isFinite(existing.pcHours)
+      ? Math.floor(existing.pcHours)
+      : 0;
+
+  const entry = {
+    date: targetDate,
+    hours,
+    totalHours,
+    pcHours: preservedPcHours,
+    source: "API",
+  };
 
   const idx = data.findIndex((d) => d.date === targetDate);
   if (idx >= 0) data[idx] = entry;
