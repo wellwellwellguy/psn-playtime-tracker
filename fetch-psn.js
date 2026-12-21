@@ -23,6 +23,12 @@ function matchesGta6(name = "") {
   );
 }
 
+function getYesterdayVienna() {
+  const now = new Date();
+  const yesterday = new Date(now.getTime() - 24 * 60 * 60 * 1000);
+  return yesterday.toLocaleDateString("sv-SE", { timeZone: "Europe/Vienna" });
+}
+
 (async () => {
   const npsso = process.env.PSN_NPSSO;
   if (!npsso) throw new Error("PSN_NPSSO Secret missing!");
@@ -37,7 +43,7 @@ function matchesGta6(name = "") {
     const played = await getUserPlayedGames(authorization, "me", { limit: 200 });
     const match = (played?.titles || []).find((t) => matchesGta6(t.name));
     if (match?.playDuration) {
-      totalHours = Number(isoDurationToHours(match.playDuration).toFixed(0));
+      totalHours = Math.floor(isoDurationToHours(match.playDuration));
     }
   } catch {}
 
@@ -45,7 +51,7 @@ function matchesGta6(name = "") {
     const { trophyTitles = [] } = await getUserTitles(authorization, "me");
     const match = trophyTitles.find((t) => matchesGta6(t.trophyTitleName));
     if (match?.playDuration) {
-      totalHours = Number(isoDurationToHours(match.playDuration).toFixed(0));
+      totalHours = Math.floor(isoDurationToHours(match.playDuration));
     }
   }
 
@@ -53,7 +59,7 @@ function matchesGta6(name = "") {
     throw new Error("GTA 6 nicht gefunden.");
   }
 
-  const today = new Date().toLocaleDateString("sv-SE", { timeZone: "Europe/Vienna" });
+  const targetDate = getYesterdayVienna();
 
   let data = [];
   if (fs.existsSync("data.json")) {
@@ -63,16 +69,18 @@ function matchesGta6(name = "") {
 
   data.sort((a, b) => a.date.localeCompare(b.date));
 
-  const previousEntries = data.filter((d) => d.date < today && typeof d.totalHours === "number");
+  const previousEntries = data.filter(
+    (d) => d.date < targetDate && typeof d.totalHours === "number"
+  );
   const previousTotal =
     previousEntries.length > 0
-      ? previousEntries[previousEntries.length - 1].totalHours
+      ? Math.floor(previousEntries[previousEntries.length - 1].totalHours)
       : totalHours;
 
-  const hours = Math.max(0, Number((totalHours - previousTotal).toFixed(2)));
-  const entry = { date: today, hours, totalHours, source: "API" };
+  const hours = Math.max(0, Math.floor(totalHours - previousTotal));
+  const entry = { date: targetDate, hours, totalHours, source: "API" };
 
-  const idx = data.findIndex((d) => d.date === today);
+  const idx = data.findIndex((d) => d.date === targetDate);
   if (idx >= 0) data[idx] = entry;
   else data.push(entry);
 
