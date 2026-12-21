@@ -9,8 +9,8 @@
     :root {
       --text: #ffffff;
       --muted: rgba(255, 255, 255, 0.78);
-      --ps5-purple: #9b5cff;
-      --pc-vice-blue: #00e5ff;
+      --lila: #b688ff;
+      --blue: #22d3cc;
       --ease-spring: cubic-bezier(0.22, 1.28, 0.36, 1);
     }
 
@@ -232,14 +232,14 @@
       flex: 0 0 auto;
     }
 
-    .legend-swatch.ps5 {
-      background: var(--ps5-purple);
-      box-shadow: 0 0 12px rgba(155, 92, 255, 0.55);
+    .legend-swatch.lila {
+      background: var(--lila);
+      box-shadow: 0 0 12px rgba(182, 136, 255, 0.55);
     }
 
-    .legend-swatch.pc {
-      background: var(--pc-vice-blue);
-      box-shadow: 0 0 12px rgba(0, 229, 255, 0.55);
+    .legend-swatch.blue {
+      background: var(--blue);
+      box-shadow: 0 0 12px rgba(34, 211, 204, 0.55);
     }
 
     .r-mark {
@@ -356,11 +356,11 @@
 
       <div class="legend" aria-label="Legend">
         <span class="legend-item">
-          <span class="legend-swatch ps5" aria-hidden="true"></span>
+          <span class="legend-swatch lila" aria-hidden="true"></span>
           <span>PlayStation 5 <span class="r-mark" aria-label="R">R</span></span>
         </span>
         <span class="legend-item">
-          <span class="legend-swatch pc" aria-hidden="true"></span>
+          <span class="legend-swatch blue" aria-hidden="true"></span>
           <span>PC</span>
         </span>
       </div>
@@ -371,13 +371,14 @@
         <thead>
           <tr>
             <th>Date</th>
-            <th>Playtime on day</th>
+            <th>Playtime on PS5</th>
+            <th>Playtime on PC</th>
             <th>Total playtime</th>
           </tr>
         </thead>
         <tbody id="historyBody">
           <tr>
-            <td colspan="3" class="empty-msg">Loading data.json…</td>
+            <td colspan="4" class="empty-msg">Loading data.json…</td>
           </tr>
         </tbody>
       </table>
@@ -688,19 +689,23 @@
 
       const tbody = document.getElementById("historyBody");
       if (!filtered.length) {
-        tbody.innerHTML = `<tr><td colspan="3" class="empty-msg">No entries</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="4" class="empty-msg">No entries</td></tr>`;
       } else {
         tbody.innerHTML = [...filtered]
           .reverse()
-          .map(
-            (e) => `
+          .map((e) => {
+            const ps5Day = Math.floor(e.hours);
+            const pcDay = Math.floor(e.pcDailyHours);
+            const total = Math.floor(e.totalHours) + Math.floor(e.pcTotalHours);
+            return `
               <tr>
                 <td>${e.displayDate}</td>
-                <td>${Math.floor(e.hours) + Math.floor(e.pcDailyHours)} h</td>
-                <td>${Math.floor(e.totalHours) + Math.floor(e.pcTotalHours)} h</td>
+                <td>${ps5Day > 0 ? `${ps5Day} h` : ""}</td>
+                <td>${pcDay > 0 ? `${pcDay} h` : ""}</td>
+                <td>${total} h</td>
               </tr>
-            `
-          )
+            `;
+          })
           .join("");
       }
 
@@ -719,28 +724,28 @@
             {
               label: "PlayStation 5",
               data: ps5Series,
-              borderColor: "#9b5cff",
-              backgroundColor: isTotal ? "rgba(155, 92, 255, 0.22)" : "rgba(155, 92, 255, 0.85)",
-              borderWidth: isTotal ? 2.5 : 1,
+              borderColor: "#b688ff",
+              backgroundColor: isTotal ? "rgba(182, 136, 255, 0.24)" : "rgba(182, 136, 255, 0.88)",
+              borderWidth: isTotal ? 2.5 : 0,
               borderRadius: 0,
               borderSkipped: false,
               fill: isTotal,
               tension: 0.32,
               pointRadius: isTotal ? 3 : 0,
-              pointBackgroundColor: "#9b5cff",
+              pointBackgroundColor: "#b688ff",
             },
             {
               label: "PC",
               data: pcSeries,
-              borderColor: "#00e5ff",
-              backgroundColor: isTotal ? "rgba(0, 229, 255, 0.2)" : "rgba(0, 229, 255, 0.82)",
-              borderWidth: isTotal ? 2.5 : 1,
+              borderColor: "#22d3cc",
+              backgroundColor: isTotal ? "rgba(34, 211, 204, 0.22)" : "rgba(34, 211, 204, 0.86)",
+              borderWidth: isTotal ? 2.5 : 0,
               borderRadius: 0,
               borderSkipped: false,
               fill: isTotal,
               tension: 0.32,
               pointRadius: isTotal ? 3 : 0,
-              pointBackgroundColor: "#00e5ff",
+              pointBackgroundColor: "#22d3cc",
             },
           ],
         },
@@ -752,10 +757,12 @@
           },
           scales: {
             x: {
+              stacked: !isTotal,
               ticks: { color: "rgba(255, 255, 255, 0.82)" },
               grid: { color: "rgba(255, 255, 255, 0.1)" },
             },
             y: {
+              stacked: !isTotal,
               beginAtZero: true,
               ticks: {
                 color: "rgba(255, 255, 255, 0.82)",
