@@ -184,5 +184,11 @@
     "hours": 13,
     "totalHours": 230,
     "source": "Commit"
+  },
+  {
+    "date": "2026-12-20",
+    "hours": 12,
+    "totalHours": 242,
+    "source": "API"
   }
 ]
