@@ -189,8 +189,8 @@
     "date": "2026-12-20",
     "hours": 12,
     "totalHours": 242,
-    "pcHours": 3,
-    "totalPcHours": 3,
+    "pcHours": 0,
+    "totalPcHours": 0,
     "source": "API"
   },
   {
@@ -198,15 +198,15 @@
     "hours": 2,
     "totalHours": 244,
     "pcHours": 2,
-    "totalPcHours": 5,
+    "totalPcHours": 2,
     "source": "API"
   },
   {
     "date": "2026-12-22",
     "hours": 7,
     "totalHours": 251,
-    "pcHours": 3,
-    "totalPcHours": 8,
+    "pcHours": 0,
+    "totalPcHours": 2,
     "source": "API"
   }
 ]
