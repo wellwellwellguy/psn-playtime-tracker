@@ -190,6 +190,7 @@
     "hours": 12,
     "totalHours": 242,
     "pcHours": 3,
+    "totalPcHours": 3,
     "source": "API"
   },
   {
@@ -197,6 +198,7 @@
     "hours": 2,
     "totalHours": 244,
     "pcHours": 2,
+    "totalPcHours": 5,
     "source": "API"
   },
   {
@@ -204,6 +206,7 @@
     "hours": 7,
     "totalHours": 251,
     "pcHours": 3,
+    "totalPcHours": 8,
     "source": "API"
   }
 ]
