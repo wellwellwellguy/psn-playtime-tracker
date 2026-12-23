@@ -198,5 +198,12 @@
     "totalHours": 244,
     "pcHours": 2,
     "source": "API"
+  },
+  {
+    "date": "2026-12-22",
+    "hours": 7,
+    "totalHours": 251,
+    "pcHours": 0,
+    "source": "API"
   }
 ]
