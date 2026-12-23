@@ -189,7 +189,7 @@
     "date": "2026-12-20",
     "hours": 12,
     "totalHours": 242,
-    "pcHours": 0,
+    "pcHours": 3,
     "source": "API"
   },
   {
@@ -203,7 +203,7 @@
     "date": "2026-12-22",
     "hours": 7,
     "totalHours": 251,
-    "pcHours": 0,
+    "pcHours": 3,
     "source": "API"
   }
 ]
