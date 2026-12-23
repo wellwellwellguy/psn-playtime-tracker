@@ -78,17 +78,35 @@ function getYesterdayVienna() {
       : totalHours;
 
   const hours = Math.max(0, Math.floor(totalHours - previousTotal));
+
   const existing = data.find((d) => d.date === targetDate);
-  const preservedPcHours =
+  const pcHours =
     existing && typeof existing.pcHours === "number" && Number.isFinite(existing.pcHours)
-      ? Math.floor(existing.pcHours)
+      ? Math.max(0, Math.floor(existing.pcHours))
       : 0;
+
+  const earlierEntries = data.filter((d) => d.date < targetDate);
+  const lastEarlier = earlierEntries[earlierEntries.length - 1];
+  const prevTotalPc =
+    lastEarlier && typeof lastEarlier.totalPcHours === "number" && Number.isFinite(lastEarlier.totalPcHours)
+      ? Math.floor(lastEarlier.totalPcHours)
+      : earlierEntries.reduce(
+          (sum, d) =>
+            sum +
+            (typeof d.pcHours === "number" && Number.isFinite(d.pcHours)
+              ? Math.max(0, Math.floor(d.pcHours))
+              : 0),
+          0
+        );
+
+  const totalPcHours = prevTotalPc + pcHours;
 
   const entry = {
     date: targetDate,
     hours,
     totalHours,
-    pcHours: preservedPcHours,
+    pcHours,
+    totalPcHours,
     source: "API",
   };
 
