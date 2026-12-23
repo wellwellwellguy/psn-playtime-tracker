@@ -627,6 +627,10 @@
                 : typeof item.pc === "number" && Number.isFinite(item.pc)
                   ? item.pc
                   : 0;
+          const rawTotalPc =
+            typeof item.totalPcHours === "number" && Number.isFinite(item.totalPcHours)
+              ? item.totalPcHours
+              : null;
           return {
             iso: parsed.iso,
             displayDate: parsed.display,
@@ -634,13 +638,15 @@
             rawHours: typeof item.hours === "number" && Number.isFinite(item.hours) ? item.hours : null,
             rawTotal: typeof item.totalHours === "number" && Number.isFinite(item.totalHours) ? item.totalHours : null,
             rawPc: Math.max(0, rawPc),
+            rawTotalPc: rawTotalPc !== null ? Math.max(0, rawTotalPc) : null,
           };
         })
         .filter(Boolean)
         .sort((a, b) => a.iso.localeCompare(b.iso));
 
       let prevTotal = null;
-      let prevPc = null;
+      let runningPcTotal = 0;
+
       return normalized.map((entry) => {
         const totalHours = entry.rawTotal !== null ? Math.floor(entry.rawTotal) : (prevTotal ?? 0);
         const hours =
@@ -649,11 +655,12 @@
             : prevTotal !== null
               ? Math.max(0, Math.floor(totalHours - prevTotal))
               : 0;
-        const pcTotalHours = Math.floor(entry.rawPc);
-        const pcDailyHours = prevPc !== null ? Math.max(0, Math.floor(pcTotalHours - prevPc)) : pcTotalHours;
+
+        const pcDailyHours = Math.floor(entry.rawPc);
+        runningPcTotal += pcDailyHours;
+        const pcTotalHours = entry.rawTotalPc !== null ? Math.floor(entry.rawTotalPc) : runningPcTotal;
 
         prevTotal = totalHours;
-        prevPc = pcTotalHours;
 
         return {
           iso: entry.iso,
