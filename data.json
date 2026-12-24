@@ -213,8 +213,8 @@
     "date": "2026-12-23",
     "hours": 0,
     "totalHours": 251,
-    "pcHours": 0,
-    "totalPcHours": 2,
+    "pcHours": 1,
+    "totalPcHours": 3,
     "source": "API"
   }
 ]
